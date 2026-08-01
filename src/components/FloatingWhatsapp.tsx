@@ -48,11 +48,9 @@ export const FloatingWhatsapp: React.FC = () => {
         <button
           id="btn-whatsapp-floating-trigger"
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 bg-emerald-900 text-white rounded-full flex items-center justify-center shadow-2xl hover:bg-emerald-950 hover:scale-105 active:scale-95 transition-all cursor-pointer relative group animate-bounce"
+          className="w-12 h-12 bg-emerald-900 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-emerald-950 active:scale-95 transition-all cursor-pointer relative group"
         >
-          {/* Notification Indicator */}
-          <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
-          <MessageSquare className="w-6 h-6 fill-white/10" />
+          <MessageSquare className="w-5 h-5" />
           
           {/* Floating Tooltip text */}
           <span className="absolute right-16 bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow border border-slate-800">

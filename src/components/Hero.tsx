@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, ChevronRight, Sparkles, BookOpen, Users } from 'lucide-react';
+import { ChevronRight, Sparkles, BookOpen } from 'lucide-react';
 
 interface HeroProps {
   onOpenRegister: () => void;
@@ -10,7 +10,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
   return (
     <section 
       id="home" 
-      className="relative pt-28 pb-16 md:pt-36 md:pb-24 lg:pt-40 lg:pb-32 overflow-hidden bg-[#FDFBF7]"
+      className="relative pt-28 pb-14 md:pt-36 md:pb-20 lg:pt-40 lg:pb-24 overflow-hidden bg-[#FDFBF7]"
     >
       {/* Decorative Background Circles */}
       <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-emerald-100/20 blur-3xl pointer-events-none" />
@@ -60,34 +60,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
               </button>
             </div>
 
-            {/* Secondary Soft Infak Trigger Link */}
-            <div className="pt-4 text-center lg:text-left">
-              <button
-                id="link-hero-infak"
-                onClick={() => onNavigate('infak')}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-900 hover:text-emerald-950 transition-colors cursor-pointer group bg-amber-50 hover:bg-amber-100/80 px-4 py-2 rounded-xl border border-amber-200/50"
-              >
-                <Heart className="w-4 h-4 text-rose-500 fill-rose-500 group-hover:scale-110 transition-transform" />
-                <span>Sokong Operasi DELTA AQSA Melalui Infak Kasih</span>
-              </button>
-            </div>
-
-            {/* Brand Pillars mini stats */}
-            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-stone-200/50 max-w-md mx-auto lg:mx-0">
-              <div className="text-center lg:text-left">
-                <span className="block text-xl sm:text-2xl font-serif font-bold text-emerald-900">100%</span>
-                <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider block mt-1">Sabar & Bimbing</span>
-              </div>
-              <div className="text-center lg:text-left border-x border-stone-200/60 px-2">
-                <span className="block text-xl sm:text-2xl font-serif font-bold text-emerald-900">Kecil</span>
-                <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider block mt-1">Maksimum 15 Pelajar</span>
-              </div>
-              <div className="text-center lg:text-left">
-                <span className="block text-xl sm:text-2xl font-serif font-bold text-emerald-900">Selesa</span>
-                <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider block mt-1">Kelas Kondusif</span>
-              </div>
-            </div>
-
           </div>
 
           {/* Classroom Suasana Image - Column 2 */}
@@ -122,12 +94,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
                     Selesa
                   </div>
                 </div>
-              </div>
-
-              {/* Little Floating Badge 2 */}
-              <div className="absolute -top-5 -left-5 bg-amber-550 text-white font-bold px-4 py-2.5 rounded-2xl shadow-md border border-amber-500/30 flex items-center gap-2 transform -rotate-3 text-xs bg-amber-600">
-                <Users className="w-4 h-4 text-white" />
-                <span>Ustaz Penyabar & Sabar</span>
               </div>
 
               {/* Decorative Frame Elements */}

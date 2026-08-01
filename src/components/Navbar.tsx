@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ShieldAlert, BookOpen, GraduationCap, DollarSign, Calendar, HelpCircle, Phone, Info, Tv } from 'lucide-react';
-import { useAppState } from '../StateContext';
+import { Menu, X, BookOpen, GraduationCap, DollarSign, Calendar, Phone, Info } from 'lucide-react';
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -8,7 +7,6 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) => {
-  const { isAdminMode, setAdminMode, notifications } = useAppState();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -28,15 +26,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
     { label: 'Utama', id: 'home', icon: BookOpen },
     { label: 'Program', id: 'programs', icon: GraduationCap },
     { label: 'Jadual Kelas', id: 'schedule', icon: Calendar },
-    { label: 'Video Online', id: 'e-pembelajaran', icon: Tv },
-    { label: 'Tenaga Pengajar', id: 'instructors', icon: GraduationCap },
-    { label: 'Infak', id: 'infak', icon: DollarSign },
     { label: 'Tentang Kami', id: 'about', icon: Info },
+    { label: 'Infak', id: 'infak', icon: DollarSign },
     { label: 'Hubungi', id: 'contact', icon: Phone },
   ];
-
-
-  const unreadNotifs = notifications.filter(n => !n.read).length;
 
   const handleItemClick = (id: string) => {
     setIsOpen(false);
@@ -84,28 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
             ))}
           </div>
 
-          {/* Action Area (Admin Mode Toggle + CTA Register Button) */}
-          <div className="hidden sm:flex items-center space-x-3">
-            {/* Admin Portal Shortcut Toggle */}
-            <button
-              id="admin-portal-toggle"
-              onClick={() => setAdminMode(!isAdminMode)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide border transition-all duration-200 cursor-pointer ${
-                isAdminMode 
-                  ? 'bg-amber-600 text-white border-amber-500 shadow-sm' 
-                  : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
-              }`}
-              title="Akses Sistem Pengurusan (Admin)"
-            >
-              <ShieldAlert className="w-4 h-4" />
-              <span>{isAdminMode ? 'Portal Pelajar' : 'Portal Admin'}</span>
-              {unreadNotifs > 0 && (
-                <span className="ml-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
-                  {unreadNotifs}
-                </span>
-              )}
-            </button>
-
+          <div className="hidden sm:flex items-center">
             <button
               id="btn-register-header"
               onClick={onOpenRegister}
@@ -116,17 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-2">
-            <button
-              id="mobile-admin-toggle"
-              onClick={() => setAdminMode(!isAdminMode)}
-              className={`p-2 rounded-lg border text-stone-600 ${
-                isAdminMode ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-stone-100 border-stone-200'
-              }`}
-            >
-              <ShieldAlert className="w-5 h-5" />
-            </button>
-            
+          <div className="lg:hidden flex items-center">
             <button
               id="hamburger-menu-btn"
               onClick={() => setIsOpen(!isOpen)}
