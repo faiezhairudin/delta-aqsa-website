@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { VideoLesson } from '../types';
 import { useAppState } from '../StateContext';
 import { Play, Search, BookOpen, Clock, User, CheckCircle2, Bookmark, Share2, MessageCircle, Sparkles, X, Tv } from 'lucide-react';
@@ -12,10 +12,18 @@ export const VideoLearning: React.FC = () => {
   const [activeVideo, setActiveVideo] = useState<VideoLesson | null>(null);
   
   // Track completed videos by student locally
-  const [completedVideos, setCompletedVideos] = useState<string[]>(() => {
+  const [completedVideos, setCompletedVideos] = useState<string[]>([]);
+
+  useEffect(() => {
     const saved = localStorage.getItem('delta_aqsa_completed_videos');
-    return saved ? JSON.parse(saved) : [];
-  });
+    if (!saved) return;
+
+    try {
+      setCompletedVideos(JSON.parse(saved));
+    } catch {
+      localStorage.removeItem('delta_aqsa_completed_videos');
+    }
+  }, []);
 
   const toggleCompleted = (id: string) => {
     setCompletedVideos(prev => {
