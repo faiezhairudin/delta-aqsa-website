@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.next/
+.wrangler/
+work/
+outputs/
+.DS_Store
+*.log
+*.zip
+*.tsbuildinfo
+.env*
+!.env.example
