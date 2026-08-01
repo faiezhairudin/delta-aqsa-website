@@ -25,23 +25,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
           
           {/* Column 1: Brand details (Lg size 5) */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={handleLogoClick}>
-              <div className="bg-emerald-900 text-amber-500 p-2.5 rounded-xl flex items-center justify-center">
-                <span className="font-bold text-lg tracking-wider font-serif">A</span>
-              </div>
-              <div>
-                <span className="text-lg font-serif font-bold text-white tracking-tight">
-                  DELTA <span className="text-emerald-500">AQSA</span>
-                </span>
-                <span className="text-[9px] text-emerald-400 tracking-wider font-semibold block uppercase">
-                  Pusat Pengajian Al-Quran
-                </span>
-              </div>
-            </div>
+            <button onClick={handleLogoClick} className="block rounded-xl bg-white p-2 cursor-pointer">
+              <img
+                src="/delta-aq-sar-logo.jpeg"
+                alt="Logo DELTA AQ SAR"
+                className="w-36 h-auto object-contain"
+              />
+            </button>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-sans">
               “Belajar Al-Quran, Membina Generasi, Menghidupkan Amal Jariah.” <br />
-              DELTA AQSA komited menjadi jambatan ilmu wahyu bagi melahirkan generasi bertaqwa, celik huruf, dan berakhlak mulia melalui bimbingan tersusun dan kondusif.
+              DELTA AQ SAR komited menjadi jambatan ilmu wahyu bagi melahirkan generasi bertaqwa, celik huruf, dan berakhlak mulia melalui bimbingan tersusun dan kondusif.
             </p>
 
             {/* Social handles */}
@@ -72,12 +66,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
                 <button onClick={() => onNavigate('schedule')} className="hover:text-emerald-400 transition-colors cursor-pointer text-left"> Jadual Kelas </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('e-pembelajaran')} className="hover:text-emerald-400 transition-colors cursor-pointer text-left"> Video Online </button>
+                <button onClick={() => onNavigate('about')} className="hover:text-emerald-400 transition-colors cursor-pointer text-left"> Tentang Kami </button>
               </li>
-              <li>
-                <button onClick={() => onNavigate('instructors')} className="hover:text-emerald-400 transition-colors cursor-pointer text-left"> Tenaga Pengajar </button>
-              </li>
-
               <li>
                 <button onClick={() => onNavigate('infak')} className="hover:text-emerald-400 transition-colors cursor-pointer text-left"> Infak Kasih </button>
               </li>
@@ -112,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
               <li className="flex gap-3">
                 <MapPin className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
-                  Pusat Pengajian Al-Quran DELTA AQSA, No 12-1, Jalan Plumbum Q7/Q, Seksyen 7, 40000 Shah Alam, Selangor.
+                  Pusat Pengajian Al-Quran DELTA AQ SAR, No 12-1, Jalan Plumbum Q7/Q, Seksyen 7, 40000 Shah Alam, Selangor.
                 </span>
               </li>
               <li className="flex gap-3 items-center">
@@ -130,7 +120,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
 
         {/* Bottom Section: Copyrights & Privacy policy statement */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-sans">
-          <p>© 2026 DELTA AQSA (Pusat Pengajian Al-Quran). Hak Cipta Terpelihara.</p>
+          <p>© 2026 DELTA AQ SAR (Pusat Pengajian Al-Quran). Hak Cipta Terpelihara.</p>
           <div className="flex items-center gap-4">
             <a href="#" className="hover:text-emerald-400 transition-colors" onClick={(e) => { e.preventDefault(); }}>Polisi Privasi</a>
             <span>•</span>

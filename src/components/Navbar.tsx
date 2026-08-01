@@ -50,12 +50,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
           
           {/* Logo Brand */}
           <div className="flex-shrink-0 flex items-center gap-2.5 cursor-pointer" onClick={() => handleItemClick('home')}>
-            <div className="bg-emerald-900 text-amber-500 w-10 h-10 rounded-lg flex items-center justify-center shadow-sm">
-              <span className="font-bold text-lg tracking-wider font-sans">Δ</span>
-            </div>
+            <img
+              src="/delta-aq-sar-logo.jpeg"
+              alt="Logo DELTA AQ SAR"
+              className="w-14 h-14 rounded-xl object-contain bg-white shadow-sm"
+            />
             <div>
               <span className="text-lg font-extrabold tracking-tight text-slate-900 block font-sans">
-                DELTA <span className="text-emerald-900">AQSA</span>
+                DELTA <span className="text-emerald-900">AQ SAR</span>
               </span>
               <span className="text-[9px] text-emerald-900/80 tracking-widest font-bold block uppercase">
                 Pusat Pengajian Al-Quran
