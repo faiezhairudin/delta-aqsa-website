@@ -41,8 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
       id="main-navigation" 
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-[#FDFBF7] shadow-sm py-3 border-b border-emerald-900/10' 
-          : 'bg-[#FDFBF7]/90 md:bg-[#FDFBF7]/75 backdrop-blur-md py-4'
+          ? 'bg-[#FCFAF4] shadow-sm py-3 border-b border-amber-700/20' 
+          : 'bg-[#FCFAF4]/95 backdrop-blur-md py-4 border-b border-amber-700/10'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenRegister }) =>
                 key={item.id}
                 id={`nav-link-${item.id}`}
                 onClick={() => handleItemClick(item.id)}
-                className="px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/50 transition-all duration-200"
+                className="px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-emerald-900 hover:bg-amber-50 transition-all duration-200"
               >
                 {item.label}
               </button>

@@ -21,12 +21,12 @@ export const AboutSection: React.FC = () => {
   ];
 
   return (
-    <section id="about" className="py-20 bg-[#FDFBF7] border-t border-b border-stone-200/40">
+    <section id="about" className="islamic-pattern py-20 border-t border-b border-amber-800/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-900/10">
+          <span className="islamic-kicker inline-flex items-center gap-2 text-xs font-bold text-emerald-900 uppercase tracking-widest bg-white/80 px-3.5 py-1.5 rounded-full border border-amber-700/20">
             Latar Belakang
           </span>
           <h2 id="about-title" className="text-3xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
@@ -41,7 +41,7 @@ export const AboutSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
           
           {/* Vision card */}
-          <div className="bg-white p-8 rounded-3xl border border-stone-200/40 shadow-sm space-y-4 hover:border-emerald-900/10 hover:shadow-md transition-all duration-350">
+          <div className="islamic-card bg-white p-8 rounded-t-[3rem] rounded-b-3xl border-x border-b border-stone-200/50 space-y-4">
             <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-900 flex items-center justify-center">
               <Eye className="w-6 h-6" />
             </div>
@@ -52,7 +52,7 @@ export const AboutSection: React.FC = () => {
           </div>
 
           {/* Mission card */}
-          <div className="bg-white p-8 rounded-3xl border border-stone-200/40 shadow-sm space-y-4 hover:border-emerald-900/10 hover:shadow-md transition-all duration-350">
+          <div className="islamic-card bg-white p-8 rounded-t-[3rem] rounded-b-3xl border-x border-b border-stone-200/50 space-y-4">
             <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <Target className="w-6 h-6" />
             </div>

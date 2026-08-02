@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Sparkles, BookOpen } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 
 interface HeroProps {
   onOpenRegister: () => void;
@@ -10,7 +10,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
   return (
     <section 
       id="home" 
-      className="relative pt-28 pb-14 md:pt-36 md:pb-20 lg:pt-40 lg:pb-24 overflow-hidden bg-[#FDFBF7]"
+      className="islamic-pattern relative pt-28 pb-14 md:pt-36 md:pb-20 lg:pt-40 lg:pb-24 overflow-hidden"
     >
       {/* Decorative Background Circles */}
       <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-emerald-100/20 blur-3xl pointer-events-none" />
@@ -21,11 +21,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
           
           {/* Text Content - Column 1 */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <p lang="ar" dir="rtl" className="font-serif text-xl sm:text-2xl text-emerald-900/80 tracking-wide">
+              بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+            </p>
             
             {/* Tagline Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-900/10 text-emerald-900 text-[10px] font-bold uppercase tracking-widest animate-fade-in mx-auto lg:mx-0">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>Sesi Pengajian 2026 Kini Dibuka</span>
+              <span>Sesi Pengajian Al-Quran 2026 Kini Dibuka</span>
             </div>
 
             {/* Main Headline */}
@@ -67,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
             <div className="relative mx-auto max-w-md lg:max-w-none">
               
               {/* Main Rounded Frame */}
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-stone-200/60 aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] group bg-emerald-950">
+              <div className="islamic-arch relative overflow-hidden shadow-xl border-4 border-white ring-1 ring-amber-700/30 aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] group bg-emerald-950">
                 <img 
                   id="hero-classroom-img"
                   src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" 
@@ -79,20 +82,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenRegister, onNavigate }) => {
                 {/* Overlay with brand signature tag */}
                 <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/60 via-transparent to-transparent pointer-events-none" />
                 
-                {/* Float Card Inside Image: Active Class Indicator */}
-                <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-md border border-emerald-900/10 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-900">
-                      <BookOpen className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold text-emerald-900 block uppercase tracking-wide">Paling Popular</span>
-                      <span className="text-sm font-semibold text-slate-800 block">Kelas Tahsin Dewasa</span>
-                    </div>
-                  </div>
-                  <div className="bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                    Selesa
-                  </div>
+                <div className="absolute bottom-0 inset-x-0 px-6 py-5 text-white bg-gradient-to-t from-emerald-950/90 to-transparent">
+                  <span className="block text-[10px] uppercase tracking-[0.25em] text-amber-300 font-bold">Ilmu • Adab • Amal</span>
+                  <span className="block font-serif text-lg mt-1">Membina jiwa berpandukan wahyu</span>
                 </div>
               </div>
 

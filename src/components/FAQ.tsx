@@ -53,12 +53,12 @@ export const FAQ: React.FC = () => {
   };
 
   return (
-    <section id="faq" className="py-20 bg-white">
+    <section id="faq" className="py-20 bg-[#FCFAF4]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center mb-12 space-y-4">
-          <span className="text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-900/10 inline-flex items-center gap-1.5">
+          <span className="islamic-kicker text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-amber-700/20 inline-flex items-center gap-2">
             <HelpCircle className="w-4 h-4 text-emerald-900" />
             <span>Soalan Lazim</span>
           </span>
@@ -80,7 +80,7 @@ export const FAQ: React.FC = () => {
                 id={`faq-item-${idx}`}
                 className={`border rounded-2xl transition-all duration-350 overflow-hidden ${
                   isOpen 
-                    ? 'border-emerald-900 bg-[#FAF9F5] shadow-sm' 
+                    ? 'border-amber-700/40 bg-[#F7F2E6] shadow-sm' 
                     : 'border-stone-200/40 bg-white hover:border-emerald-900/10'
                 }`}
               >

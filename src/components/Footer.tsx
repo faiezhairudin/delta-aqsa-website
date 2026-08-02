@@ -13,7 +13,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
   };
 
   return (
-    <footer id="contact" className="bg-slate-900 text-slate-300 border-t border-slate-800 pt-16 pb-12 font-sans relative overflow-hidden">
+    <footer id="contact" className="bg-emerald-950 text-slate-300 border-t-4 border-amber-600/70 pt-16 pb-12 font-sans relative overflow-hidden">
       
       {/* Subtle overlay accent */}
       <div className="absolute bottom-0 right-0 w-64 h-64 bg-emerald-950/20 rounded-full blur-3xl pointer-events-none" />

@@ -24,12 +24,12 @@ export const Trust: React.FC = () => {
   ];
 
   return (
-    <section id="why-us" className="py-16 bg-[#FDFBF7]">
+    <section id="why-us" className="py-16 bg-[#F7F2E6] border-y border-amber-800/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Title Section */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <span className="text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-900/10">
+          <span className="islamic-kicker inline-flex items-center gap-2 text-xs font-bold text-emerald-900 uppercase tracking-widest bg-white/70 px-3.5 py-1.5 rounded-full border border-amber-700/20">
             Kecemerlangan Pengajian
           </span>
           <h2 id="trust-title" className="text-3xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
@@ -47,7 +47,7 @@ export const Trust: React.FC = () => {
               <div 
                 key={adv.id} 
                 id={adv.id}
-                className="group relative bg-[#FAF9F5] p-6 rounded-2xl border border-stone-200/50"
+                className="islamic-card group relative bg-white/90 p-6 rounded-t-[2.75rem] rounded-b-2xl border-x border-b border-stone-200/60"
               >
                 {/* Decorative border accent */}
                 <div className="absolute top-0 left-0 w-full h-1.5 rounded-t-2xl bg-transparent group-hover:bg-emerald-900 transition-colors" />

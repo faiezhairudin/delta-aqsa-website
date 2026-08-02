@@ -12,12 +12,12 @@ export const Programs: React.FC<ProgramsProps> = ({ onSelectProgram }) => {
   const [selectedProgramDetail, setSelectedProgramDetail] = useState<Program | null>(null);
 
   return (
-    <section id="programs" className="py-20 bg-white">
+    <section id="programs" className="py-20 bg-[#FCFAF4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-900/10">
+          <span className="islamic-kicker inline-flex items-center gap-2 text-xs font-bold text-emerald-900 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-amber-700/20">
             Kurikulum Pengajian
           </span>
           <h2 id="programs-title" className="text-3xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
@@ -42,10 +42,10 @@ export const Programs: React.FC<ProgramsProps> = ({ onSelectProgram }) => {
               <div 
                 key={prog.id}
                 id={`program-card-${prog.id}`}
-                className="bg-[#FAF9F5] hover:bg-white rounded-3xl border border-stone-200/40 hover:border-emerald-900/20 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+                className="islamic-card bg-white rounded-t-[3.5rem] rounded-b-3xl border-x border-b border-stone-200/50 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
               >
                 {/* Visual Header Image */}
-                <div className="relative h-56 sm:h-64 overflow-hidden bg-emerald-950">
+                <div className="relative h-56 sm:h-64 overflow-hidden bg-emerald-950 rounded-t-[3.35rem]">
                   <img 
                     src={prog.image} 
                     alt={prog.title}

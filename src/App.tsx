@@ -49,7 +49,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCF9] text-stone-800 selection:bg-emerald-150 selection:text-emerald-900 overflow-x-hidden">
+    <div className="islamic-page min-h-screen bg-[#FBF8EF] text-stone-800 selection:bg-amber-200 selection:text-emerald-950 overflow-x-hidden">
       <Navbar 
         onNavigate={handleScrollToSection} 
         onOpenRegister={handleOpenGeneralRegister} 
