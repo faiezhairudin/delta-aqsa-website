@@ -11,6 +11,9 @@ export const CENTRE_PHONE = {
   whatsapp: '601149627432',
 };
 
+// E-mel sebenar pusat (disahkan oleh Faiz, 10 Dis 2026)
+export const CENTRE_EMAIL = 'deltaaqsar@gmail.com';
+
 export const whatsappLink = (text?: string) =>
   `https://wa.me/${CENTRE_PHONE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
@@ -74,94 +77,91 @@ export const hasBankDetails = () =>
 export const formatRM = (n: number) => `RM${n.toLocaleString('en-MY')}`;
 
 // ---------- Jadual kelas ----------
+// Sumber: "Jadual Pengajian Keseluruhan" Surau Ar-Rawdhah / DELTA AQ SAR (dari Faiz, 10 Dis 2026).
+// Semua kelas di bawah sedang berjalan. Untuk tambah kelas, tambah satu baris dalam CLASSES.
 
 export const DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'] as const;
 export type Day = (typeof DAYS)[number];
 
-export interface Slot {
+export const SUBJECTS = {
+  talaqqi: { name: 'Talaqqi Bersanad', color: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+  tahsin: { name: 'Tashih & Tahsin Al-Quran', color: 'bg-amber-100 text-amber-900 border-amber-300' },
+  hafazan: { name: 'Hafazan Al-Quran', color: 'bg-sky-100 text-sky-900 border-sky-300' },
+  arabPraAsas: { name: 'Kursus Pra-Asas Bahasa Arab', color: 'bg-rose-100 text-rose-900 border-rose-300' },
+  arabLanjutan: { name: 'Kursus Lanjutan Bahasa Arab', color: 'bg-rose-100 text-rose-900 border-rose-300' },
+  maknaSurah: {
+    name: 'Memahami & Menghayati Makna Surah Hafazan',
+    color: 'bg-violet-100 text-violet-900 border-violet-300',
+  },
+} as const;
+export type SubjectId = keyof typeof SUBJECTS;
+
+export interface ClassItem {
+  subject: SubjectId;
+  teacher: string;
   day: Day;
   start: string; // 'HH:MM' 24 jam
   end: string;
-  /** true = kelas sudah penuh (pendaftaran masuk senarai menunggu). */
-  full?: boolean;
 }
 
-export interface Kelas {
-  id: string;
-  name: string;
-  /** Subjek / guru. Kosong = belum dimaklumkan (tidak dipaparkan). */
-  subject: string;
-  slots: Slot[];
-}
+const c = (day: Day, start: string, end: string, subject: SubjectId, teacher: string): ClassItem => ({
+  day,
+  start,
+  end,
+  subject,
+  teacher,
+});
 
-// Slot sebenar dari jadual bilik Surau Ar-Rawdhah (Disember 2026).
-// Faiz sahkan semua slot ini kelas yang sudah PENUH. Jadual kelas baharu akan ditambah kemudian
-// (tambah slot tanpa `full: true` untuk kelas yang masih dibuka).
-// Subjek dan guru setiap kelas belum disahkan, jadi `subject` dibiarkan kosong.
-export const KELAS: Kelas[] = [
-  {
-    id: 'thobari',
-    name: 'At-Thobari',
-    subject: '',
-    slots: [
-      { day: 'Isnin', start: '10:00', end: '13:00', full: true },
-      { day: 'Isnin', start: '14:00', end: '18:00', full: true },
-      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
-      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
-      { day: 'Rabu', start: '14:00', end: '17:00', full: true },
-      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
-      { day: 'Khamis', start: '09:00', end: '12:00', full: true },
-      { day: 'Khamis', start: '20:00', end: '23:00', full: true },
-      { day: 'Sabtu', start: '09:00', end: '12:00', full: true },
-      { day: 'Ahad', start: '09:00', end: '12:00', full: true },
-    ],
-  },
-  {
-    id: 'qurtubi',
-    name: 'Al-Qurtubi',
-    subject: '',
-    slots: [
-      { day: 'Isnin', start: '21:00', end: '00:00', full: true },
-      { day: 'Selasa', start: '10:00', end: '13:00', full: true },
-      { day: 'Rabu', start: '14:00', end: '18:00', full: true },
-      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
-      { day: 'Khamis', start: '10:00', end: '13:00', full: true },
-      { day: 'Sabtu', start: '09:00', end: '12:00', full: true },
-      { day: 'Ahad', start: '09:00', end: '12:00', full: true },
-      { day: 'Ahad', start: '20:00', end: '23:00', full: true },
-    ],
-  },
-  {
-    id: 'nawawi',
-    name: 'An-Nawawi',
-    subject: '',
-    slots: [
-      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
-      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
-      { day: 'Khamis', start: '10:00', end: '13:00', full: true },
-      { day: 'Ahad', start: '09:00', end: '14:00', full: true },
-    ],
-  },
-  {
-    id: 'suyuti',
-    name: 'As-Suyuti',
-    subject: '',
-    slots: [
-      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
-      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
-      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
-      { day: 'Khamis', start: '09:00', end: '12:00', full: true },
-      { day: 'Ahad', start: '09:00', end: '14:00', full: true },
-    ],
-  },
+export const CLASSES: ClassItem[] = [
+  // Isnin
+  c('Isnin', '10:00', '12:00', 'talaqqi', 'Ust Aqram'),
+  c('Isnin', '14:30', '16:30', 'tahsin', 'Cg Norizan'),
+  c('Isnin', '20:00', '22:30', 'talaqqi', 'Cg Hafiz'),
+  c('Isnin', '20:00', '22:30', 'talaqqi', 'Ust Fathi'),
+  c('Isnin', '20:00', '22:30', 'tahsin', 'Ust Atiqah'),
+  c('Isnin', '20:00', '22:30', 'tahsin', 'Ust Wirda'),
+  // Selasa
+  c('Selasa', '10:00', '12:00', 'talaqqi', 'Ust Fathi'),
+  c('Selasa', '20:00', '22:30', 'arabLanjutan', 'Ust Fidak'),
+  c('Selasa', '20:00', '22:30', 'maknaSurah', 'Ust Zainab'),
+  // Rabu
+  c('Rabu', '14:00', '16:30', 'tahsin', 'Cg Zubir'),
+  c('Rabu', '14:00', '16:30', 'tahsin', 'Cg Norsham'),
+  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Hasyim'),
+  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Abdullah'),
+  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Radzib'),
+  // Khamis
+  c('Khamis', '09:00', '12:00', 'tahsin', 'Cg Norizan'),
+  c('Khamis', '09:00', '12:00', 'talaqqi', 'Ust Aqram'),
+  c('Khamis', '09:00', '12:00', 'talaqqi', 'Ust Fathi'),
+  c('Khamis', '09:00', '12:00', 'hafazan', 'Ust Aaisyah'),
+  c('Khamis', '20:00', '22:30', 'hafazan', 'Ust Zulfadhli'),
+  // Sabtu
+  c('Sabtu', '09:00', '11:00', 'arabPraAsas', 'Ust Rasydan'),
+  // Ahad
+  c('Ahad', '09:00', '11:00', 'tahsin', 'Cg Norsham'),
+  c('Ahad', '09:00', '11:00', 'tahsin', 'Cg Puziah'),
+  c('Ahad', '09:00', '11:00', 'talaqqi', 'Ust Aqram'),
+  c('Ahad', '09:00', '11:00', 'hafazan', "Ust Mun'im"),
+  c('Ahad', '09:00', '11:00', 'hafazan', 'Ust Nadhiroh'),
+  c('Ahad', '11:00', '13:00', 'hafazan', "Ust Mun'im"),
+  c('Ahad', '11:00', '13:00', 'hafazan', 'Ust Nadhiroh'),
+  c('Ahad', '20:00', '22:30', 'tahsin', 'Cg Hasyim'),
 ];
 
-export type Session = 'Pagi' | 'Petang' | 'Malam';
+export const SESSIONS = ['Pagi', 'Tengah Hari & Petang', 'Malam'] as const;
+export type Session = (typeof SESSIONS)[number];
 
-export const sessionOf = (start: string): Session => {
-  const h = parseInt(start.slice(0, 2), 10);
-  if (h < 12) return 'Pagi';
-  if (h < 19) return 'Petang';
+export const SESSION_HINT: Record<Session, string> = {
+  Pagi: '9 pagi – 12 tengah hari',
+  'Tengah Hari & Petang': '11 pagi – 4.30 petang',
+  Malam: '8 – 10.30 malam',
+};
+
+export const sessionOf = (cls: Pick<ClassItem, 'start'>): Session => {
+  const h = parseInt(cls.start.slice(0, 2), 10);
+  if (h < 11) return 'Pagi';
+  if (h < 19) return 'Tengah Hari & Petang';
   return 'Malam';
 };
 
@@ -170,11 +170,23 @@ export const formatTime = (t: string) => {
   const [hStr, m] = t.split(':');
   const h = parseInt(hStr, 10);
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  const suffix = h === 0 ? 'mlm' : h < 12 ? 'pg' : h < 19 ? 'ptg' : 'mlm';
+  const suffix = h < 12 ? 'pg' : h < 13 ? 'tgh' : h < 19 ? 'ptg' : 'mlm';
   return `${h12}.${m} ${suffix}`;
 };
 
-export const formatSlot = (s: Slot) => `${formatTime(s.start)} – ${formatTime(s.end)}`;
+export const formatRange = (cls: Pick<ClassItem, 'start' | 'end'>) =>
+  `${formatTime(cls.start)} – ${formatTime(cls.end)}`;
+
+/** Kumpul kelas ikut masa yang sama: [{ start, end, items }] */
+export const groupByTime = (items: ClassItem[]) => {
+  const map = new Map<string, { start: string; end: string; items: ClassItem[] }>();
+  for (const it of items) {
+    const key = `${it.start}-${it.end}`;
+    if (!map.has(key)) map.set(key, { start: it.start, end: it.end, items: [] });
+    map.get(key)!.items.push(it);
+  }
+  return [...map.values()].sort((a, b) => a.start.localeCompare(b.start));
+};
 
 // ---------- Gambar ----------
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CENTRE_LOCATION, CENTRE_PHONE, whatsappLink } from '../data';
+import { CENTRE_EMAIL, CENTRE_LOCATION, CENTRE_PHONE, whatsappLink } from '../data';
 
 export const Footer: React.FC = () => (
   <footer className="bg-brand-dark text-white/70">
@@ -18,6 +18,9 @@ export const Footer: React.FC = () => (
         </a>
         <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="block hover:text-white">
           WhatsApp
+        </a>
+        <a href={`mailto:${CENTRE_EMAIL}`} className="block hover:text-white">
+          {CENTRE_EMAIL}
         </a>
         <a href={CENTRE_LOCATION.mapsUrl} target="_blank" rel="noopener noreferrer" className="block hover:text-white">
           {CENTRE_LOCATION.address}

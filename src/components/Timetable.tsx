@@ -1,144 +1,220 @@
-import React from 'react';
-import { MessageCircle } from 'lucide-react';
-import { DAYS, KELAS, Kelas, Session, Slot, formatSlot, sessionOf, whatsappLink } from '../data';
+import React, { useState } from 'react';
+import { MessageCircle, Moon, Sun, Sunrise } from 'lucide-react';
+import {
+  CLASSES,
+  ClassItem,
+  DAYS,
+  SESSIONS,
+  SESSION_HINT,
+  SUBJECTS,
+  Session,
+  formatRange,
+  groupByTime,
+  sessionOf,
+  whatsappLink,
+} from '../data';
 
-const sessionStyle: Record<Session, string> = {
-  Pagi: 'bg-gold-light text-brand-dark hover:bg-[#ead89f]',
-  Petang: 'bg-stone-100 text-stone-800 hover:bg-stone-200',
-  Malam: 'bg-brand text-white hover:bg-brand-dark',
+const sessionIcon: Record<Session, React.ReactNode> = {
+  Pagi: <Sunrise className="w-6 h-6" />,
+  'Tengah Hari & Petang': <Sun className="w-6 h-6" />,
+  Malam: <Moon className="w-6 h-6" />,
 };
 
-const registerMessage = (k: Kelas, s: Slot) =>
-  s.full
-    ? `Assalamualaikum DELTA AQ SAR. Kelas ${k.name}, ${s.day} ${formatSlot(s)} sudah penuh. Saya nak masuk senarai menunggu.\nNama pelajar:\nUmur:`
-    : `Assalamualaikum DELTA AQ SAR. Saya nak daftar Kelas ${k.name}, ${s.day} ${formatSlot(s)}.\nNama pelajar:\nUmur:`;
+const ClassChip: React.FC<{ cls: ClassItem; compact?: boolean }> = ({ cls, compact }) => {
+  const subject = SUBJECTS[cls.subject];
+  return (
+    <div className={`rounded-xl border-l-4 px-3 ${compact ? 'py-1.5' : 'py-2.5'} ${subject.color}`}>
+      <p className={`font-bold leading-snug ${compact ? 'text-[13px]' : 'text-sm'}`}>{subject.name}</p>
+      <p className={`${compact ? 'text-xs' : 'text-sm'} opacity-80`}>{cls.teacher}</p>
+    </div>
+  );
+};
 
-const FullTag = () => (
-  <span className="rounded-full bg-red-600 text-white leading-none text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5">
-    Penuh
-  </span>
-);
+const daysWithClasses = DAYS.filter((d) => CLASSES.some((c) => c.day === d));
 
-const SlotChip: React.FC<{ kelas: Kelas; slot: Slot; showDay?: boolean }> = ({ kelas, slot, showDay }) => (
-  <a
-    href={whatsappLink(registerMessage(kelas, slot))}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={`${slot.full ? 'Senarai menunggu' : 'Daftar'} Kelas ${kelas.name}, ${slot.day} ${formatSlot(slot)}`}
-    className={`block rounded-xl px-3 py-2 text-sm font-bold transition-colors ${sessionStyle[sessionOf(slot.start)]}`}
-  >
-    {showDay ? (
-      <span className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2">
-          {slot.day} {slot.full && <FullTag />}
-        </span>
-        <span>{formatSlot(slot)}</span>
-      </span>
-    ) : (
-      <span className="flex flex-col items-start gap-1">
-        <span className="whitespace-nowrap">{formatSlot(slot)}</span>
-        {slot.full && <FullTag />}
-      </span>
-    )}
-  </a>
-);
+const registerText =
+  'Assalamualaikum DELTA AQ SAR. Saya nak tanya kelas baru yang dibuka untuk pendaftaran.\nNama:\nUmur pelajar:\nKelas yang diminati:';
 
-const activeDays = DAYS.filter((d) => KELAS.some((k) => k.slots.some((s) => s.day === d)));
+/** Pilih waktu, kemudian kelas untuk waktu itu dipaparkan. */
+const SessionPicker: React.FC = () => {
+  const [session, setSession] = useState<Session>('Pagi');
+  const items = CLASSES.filter((c) => sessionOf(c) === session);
 
-export const Timetable: React.FC = () => (
-  <section id="jadual" className="py-20 md:py-28 bg-white">
-    <div className="max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <div className="max-w-2xl">
-          <p className="text-sm font-bold uppercase tracking-widest text-gold">Pendaftaran kelas</p>
-          <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-brand leading-tight">
-            Jadual 4 kelas
-          </h2>
-          <p className="mt-4 text-lg text-stone-600">
-            Semua kelas di Surau Ar-Rawdhah. Kelas sedia ada sudah <strong className="text-stone-900">penuh</strong>.
-            Tekan mana-mana masa untuk masuk senarai menunggu melalui WhatsApp. Jadual kelas baharu akan diumumkan.
-          </p>
-        </div>
-        <div className="flex gap-2 text-xs font-bold">
-          {(['Pagi', 'Petang', 'Malam'] as Session[]).map((s) => (
-            <span key={s} className={`rounded-full px-3 py-1.5 ${sessionStyle[s]}`}>
-              {s}
-            </span>
-          ))}
-        </div>
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        {SESSIONS.map((s) => {
+          const active = s === session;
+          return (
+            <button
+              key={s}
+              onClick={() => setSession(s)}
+              aria-pressed={active}
+              className={`rounded-2xl sm:rounded-3xl p-3 sm:p-6 text-left transition-all border-2 ${
+                active
+                  ? 'bg-brand border-brand text-white shadow-xl'
+                  : 'bg-white border-stone-200 text-stone-800 hover:border-brand'
+              }`}
+            >
+              <span className={active ? 'text-gold' : 'text-brand'}>{sessionIcon[s]}</span>
+              <span className="mt-2 block font-black text-sm sm:text-2xl leading-tight">{s}</span>
+              <span className={`mt-1 hidden sm:block text-sm ${active ? 'text-white/70' : 'text-stone-500'}`}>
+                {SESSION_HINT[s]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Desktop: grid hari x kelas */}
-      <div className="hidden md:block mt-12 rounded-3xl border border-stone-200 overflow-hidden">
-        <table className="w-full table-fixed text-left">
-          <thead>
-            <tr className="bg-brand text-white">
-              <th className="w-28 px-5 py-4 text-sm font-bold uppercase tracking-wider">Hari</th>
-              {KELAS.map((k) => (
-                <th key={k.id} className="px-4 py-4">
-                  <span className="block text-xs font-semibold text-gold uppercase tracking-wider">Kelas</span>
-                  <span className="block text-lg font-black">{k.name}</span>
-                  {k.subject && <span className="block text-xs font-medium text-white/70">{k.subject}</span>}
-                </th>
+      <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+        {daysWithClasses
+          .filter((d) => items.some((c) => c.day === d))
+          .map((day) => (
+            <div key={day} className="rounded-3xl border border-stone-200 bg-white p-5">
+              <p className="text-xl font-black text-brand">{day}</p>
+              {groupByTime(items.filter((c) => c.day === day)).map((g) => (
+                <div key={g.start} className="mt-3">
+                  <p className="text-sm font-bold text-stone-500">{formatRange(g)}</p>
+                  <div className="mt-2 space-y-2">
+                    {g.items.map((c) => (
+                      <ClassChip key={`${c.subject}-${c.teacher}`} cls={c} />
+                    ))}
+                  </div>
+                </div>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {activeDays.map((day, i) => (
-              <tr key={day} className={i % 2 ? 'bg-stone-50' : 'bg-white'}>
-                <td className="px-5 py-4 font-black text-stone-900 align-top">{day}</td>
-                {KELAS.map((k) => {
-                  const slots = k.slots.filter((s) => s.day === day);
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+};
+
+/** Jadual penuh: semua hari dan waktu dalam satu paparan. */
+const FullTimetable: React.FC = () => (
+  <>
+    {/* Desktop */}
+    <div className="hidden md:block rounded-3xl border border-stone-200 overflow-hidden">
+      <table className="w-full table-fixed text-left">
+        <thead>
+          <tr className="bg-brand text-white">
+            <th className="w-32 px-5 py-4 text-sm font-bold uppercase tracking-wider">Hari</th>
+            {SESSIONS.map((s) => (
+              <th key={s} className="px-4 py-4">
+                <span className="block text-lg font-black">{s}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {DAYS.map((day, i) => {
+            const dayItems = CLASSES.filter((c) => c.day === day);
+            return (
+              <tr key={day} className={`border-t border-stone-200 ${i % 2 ? 'bg-stone-50' : 'bg-white'}`}>
+                <td className="px-5 py-4 font-black text-lg text-stone-900 align-top">{day}</td>
+                {SESSIONS.map((s) => {
+                  const groups = groupByTime(dayItems.filter((c) => sessionOf(c) === s));
                   return (
-                    <td key={k.id} className="px-4 py-3 align-top">
-                      {slots.length ? (
-                        <div className="space-y-2">
-                          {slots.map((s) => (
-                            <SlotChip key={s.start} kelas={k} slot={s} />
-                          ))}
-                        </div>
-                      ) : (
+                    <td key={s} className="px-3 py-3 align-top">
+                      {groups.length === 0 ? (
                         <span className="block py-2 text-stone-300">–</span>
+                      ) : (
+                        groups.map((g) => (
+                          <div key={g.start} className="mb-3 last:mb-0">
+                            <p className="text-xs font-bold text-stone-500 mb-1.5">{formatRange(g)}</p>
+                            <div className="space-y-1.5">
+                              {g.items.map((c) => (
+                                <ClassChip key={`${c.subject}-${c.teacher}`} cls={c} compact />
+                              ))}
+                            </div>
+                          </div>
+                        ))
                       )}
                     </td>
                   );
                 })}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
 
-      {/* Telefon: satu kad untuk setiap kelas */}
-      <div className="md:hidden mt-10 space-y-4">
-        {KELAS.map((k) => (
-          <div key={k.id} className="rounded-3xl border border-stone-200 overflow-hidden">
-            <div className="bg-brand text-white px-5 py-4">
-              <span className="block text-xs font-semibold text-gold uppercase tracking-wider">Kelas</span>
-              <span className="block text-xl font-black">{k.name}</span>
-              {k.subject && <span className="block text-sm text-white/70">{k.subject}</span>}
-            </div>
-            <div className="p-4 space-y-2">
-              {k.slots.map((s) => (
-                <SlotChip key={`${s.day}-${s.start}`} kelas={k} slot={s} showDay />
+    {/* Telefon */}
+    <div className="md:hidden space-y-4">
+      {daysWithClasses.map((day) => {
+        const dayItems = CLASSES.filter((c) => c.day === day);
+        return (
+          <div key={day} className="rounded-3xl border border-stone-200 overflow-hidden">
+            <p className="bg-brand text-white font-black text-xl px-5 py-3">{day}</p>
+            <div className="p-4 space-y-4">
+              {groupByTime(dayItems).map((g) => (
+                <div key={g.start}>
+                  <p className="text-sm font-bold text-stone-500 mb-1.5">
+                    {sessionOf(g)} · {formatRange(g)}
+                  </p>
+                  <div className="space-y-1.5">
+                    {g.items.map((c) => (
+                      <ClassChip key={`${c.subject}-${c.teacher}`} cls={c} compact />
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-        ))}
+        );
+      })}
+      <p className="text-sm text-stone-500 px-1">Tiada kelas pada hari Jumaat.</p>
+    </div>
+  </>
+);
+
+export const Timetable: React.FC = () => (
+  <section id="jadual" className="py-20 md:py-28 bg-white">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="max-w-2xl">
+        <p className="text-sm font-bold uppercase tracking-widest text-gold">Kelas sedang berjalan</p>
+        <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-brand leading-tight">Jadual kelas</h2>
+        <p className="mt-4 text-lg text-stone-600">
+          {CLASSES.length} kelas setiap minggu di Surau Ar-Rawdhah. Pilih waktu yang sesuai untuk lihat kelas dan guru.
+        </p>
       </div>
 
-      <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl bg-cream p-6">
-        <p className="text-stone-600">
-          Tak pasti kelas mana sesuai? Kami bantu pilih ikut umur dan tahap bacaan.
-        </p>
+      <div className="mt-10">
+        <SessionPicker />
+      </div>
+
+      {/* Daftar kelas baru */}
+      <div className="mt-10 rounded-3xl bg-gold p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <p className="text-2xl sm:text-4xl font-black text-brand-dark leading-tight">Nak daftar kelas baru?</p>
+          <p className="mt-2 text-brand-dark/80 text-lg max-w-xl">
+            Tanya kami di WhatsApp kelas mana yang masih dibuka untuk pendaftaran.
+          </p>
+        </div>
         <a
-          href={whatsappLink('Assalamualaikum DELTA AQ SAR. Saya nak tanya tentang kelas mengaji.')}
+          href={whatsappLink(registerText)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white font-bold px-6 py-3 whitespace-nowrap transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark hover:bg-black text-white font-extrabold text-lg px-8 py-4 whitespace-nowrap transition-colors"
         >
-          <MessageCircle className="w-5 h-5" /> Tanya di WhatsApp
+          <MessageCircle className="w-6 h-6" /> Tanya di WhatsApp
         </a>
+      </div>
+
+      <div className="mt-16">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-brand">Jadual penuh seminggu</h3>
+          <div className="flex flex-wrap gap-2">
+            {Object.values(SUBJECTS)
+              .filter((s, i, arr) => arr.findIndex((x) => x.color === s.color) === i)
+              .map((s) => (
+                <span key={s.name} className={`rounded-full border px-3 py-1 text-xs font-bold ${s.color}`}>
+                  {s.color.includes('rose') ? 'Bahasa Arab' : s.name}
+                </span>
+              ))}
+          </div>
+        </div>
+        <FullTimetable />
       </div>
     </div>
   </section>
