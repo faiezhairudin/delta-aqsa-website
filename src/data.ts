@@ -335,3 +335,18 @@ export const INITIAL_VIDEOS: VideoLesson[] = [
   }
 ];
 
+
+// Lokasi sebenar pusat (dari profil Google "DELTA ILMU AQSAR")
+export const CENTRE_LOCATION = {
+  name: 'DELTA ILMU AQSAR',
+  address: '6, Jalan Tanjung Dahan 30/16, Kampung Jalan Kebun, 40460 Shah Alam, Selangor',
+  mapsUrl: 'https://share.google/d47aaVcjbX72WWFBj',
+  embedUrl:
+    'https://www.google.com/maps?q=' +
+    encodeURIComponent('DELTA ILMU AQSAR, 6 Jalan Tanjung Dahan 30/16, Kampung Jalan Kebun, 40460 Shah Alam, Selangor') +
+    '&output=embed',
+  wazeUrl:
+    'https://waze.com/ul?q=' +
+    encodeURIComponent('6 Jalan Tanjung Dahan 30/16, Kampung Jalan Kebun, 40460 Shah Alam') +
+    '&navigate=yes',
+};

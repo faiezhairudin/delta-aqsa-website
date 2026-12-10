@@ -1,4 +1,5 @@
 import React from 'react';
+import { CENTRE_LOCATION } from '../data';
 import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Clock, Heart } from 'lucide-react';
 
 interface FooterProps {
@@ -101,9 +102,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
             <ul className="space-y-3.5 text-xs text-slate-400 font-sans">
               <li className="flex gap-3">
                 <MapPin className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">
-                  Pusat Pengajian Al-Quran DELTA AQ SAR, No 12-1, Jalan Plumbum Q7/Q, Seksyen 7, 40000 Shah Alam, Selangor.
-                </span>
+                <a href={CENTRE_LOCATION.mapsUrl} target="_blank" rel="noopener noreferrer" className="leading-relaxed hover:text-white transition-colors">
+                  {CENTRE_LOCATION.name}, {CENTRE_LOCATION.address}.
+                </a>
               </li>
               <li className="flex gap-3 items-center">
                 <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
