@@ -10,6 +10,7 @@ import { ScheduleTable } from './components/ScheduleTable';
 import { AboutSection } from './components/AboutSection';
 import { InfakSection } from './components/InfakSection';
 import { FAQ } from './components/FAQ';
+import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { PaymentSimulator } from './components/PaymentSimulator';
 import { FloatingWhatsapp } from './components/FloatingWhatsapp';
@@ -66,6 +67,7 @@ const AppContent: React.FC = () => {
         <AboutSection />
         <InfakSection />
         <FAQ />
+        <LocationSection />
       </main>
 
       {/* Global Footer component */}
