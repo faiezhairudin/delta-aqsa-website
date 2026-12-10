@@ -3,6 +3,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Program, ClassSchedule, Registration, InfakTransaction, NotificationLog, VideoLesson } from './types';
 import { INITIAL_PROGRAMS, INITIAL_CLASSES, INITIAL_VIDEOS } from './data';
+import { classStatus } from './scheduleUtils';
+
+// Tukar versi ini setiap kali INITIAL_CLASSES dikemas kini supaya pelawat lama nampak jadual baharu.
+const CLASSES_STORAGE_KEY = 'delta_aqsa_classes_v2';
 
 interface StateContextType {
   programs: Program[];
@@ -71,7 +75,7 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   const [classes, setClasses] = useState<ClassSchedule[]>(() => {
-    const saved = getStoredValue('delta_aqsa_classes');
+    const saved = getStoredValue(CLASSES_STORAGE_KEY);
     return saved ? JSON.parse(saved) : INITIAL_CLASSES;
   });
 
@@ -126,7 +130,7 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [programs]);
 
   useEffect(() => {
-    localStorage.setItem('delta_aqsa_classes', JSON.stringify(classes));
+    localStorage.setItem(CLASSES_STORAGE_KEY, JSON.stringify(classes));
   }, [classes]);
 
   useEffect(() => {
@@ -206,8 +210,8 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           // Increment filled count
           setClasses(cls => cls.map(c => {
             if (c.id === reg.scheduleId) {
-              const newFilled = Math.min(c.capacity, c.filled + 1);
-              const status = newFilled >= c.capacity ? 'Penuh' : (newFilled >= c.capacity - 2 ? 'Hampir Penuh' : 'Dibuka');
+              const newFilled = c.capacity > 0 ? Math.min(c.capacity, c.filled + 1) : c.filled + 1;
+              const status = classStatus({ capacity: c.capacity, filled: newFilled });
               return { ...c, filled: newFilled, status };
             }
             return c;
@@ -226,7 +230,7 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setClasses(cls => cls.map(c => {
         if (c.id === regToDelete.scheduleId) {
           const newFilled = Math.max(0, c.filled - 1);
-          const status = newFilled >= c.capacity ? 'Penuh' : (newFilled >= c.capacity - 2 ? 'Hampir Penuh' : 'Dibuka');
+          const status = classStatus({ capacity: c.capacity, filled: newFilled });
           return { ...c, filled: newFilled, status };
         }
         return c;
@@ -266,12 +270,7 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (c.id === id) {
         const merged = { ...c, ...updated };
         // Recalculate status based on new capacity/filled values
-        const filled = merged.filled;
-        const capacity = merged.capacity;
-        let status: 'Dibuka' | 'Hampir Penuh' | 'Penuh' = 'Dibuka';
-        if (filled >= capacity) status = 'Penuh';
-        else if (filled >= capacity - 2) status = 'Hampir Penuh';
-        return { ...merged, status };
+        return { ...merged, status: classStatus(merged) };
       }
       return c;
     }));

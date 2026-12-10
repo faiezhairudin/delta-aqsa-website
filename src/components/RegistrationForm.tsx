@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppState } from '../StateContext';
+import { classMatchesProgram, hasCapacityLimit, isClassFull, spotsRemaining as getSpotsRemaining } from '../scheduleUtils';
 import { CheckCircle2, MessageSquare, CreditCard, BookOpen } from 'lucide-react';
 
 interface RegistrationFormProps {
@@ -40,7 +41,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   // When programId changes, filter classes or set appropriate default class
   useEffect(() => {
     if (programId && !preselectedClassId) {
-      const linkedClasses = classes.filter(c => c.programId === programId);
+      const linkedClasses = classes.filter(c => classMatchesProgram(c, programId));
       if (linkedClasses.length > 0) {
         setScheduleId(linkedClasses[0].id);
       } else {
@@ -52,7 +53,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   if (!isOpen) return null;
 
   const currentSelectedProgram = programs.find(p => p.id === programId);
-  const availableClassesForProgram = classes.filter(c => c.programId === programId);
+  const availableClassesForProgram = classes.filter(c => classMatchesProgram(c, programId));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,8 +248,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {availableClassesForProgram.map(cls => {
-                      const spotsRemaining = Math.max(0, cls.capacity - cls.filled);
-                      const isFull = spotsRemaining === 0;
+                      const spotsRemaining = getSpotsRemaining(cls);
+                      const isFull = isClassFull(cls);
 
                       return (
                         <label 
@@ -273,7 +274,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                               {cls.day} ({cls.time})
                             </span>
                             <span className={`block text-[9px] mt-1 font-semibold ${scheduleId === cls.id ? 'text-amber-300' : 'text-emerald-900'}`}>
-                              {isFull ? 'Penuh' : `${spotsRemaining} tempat tersedia`}
+                              {isFull ? 'Penuh' : hasCapacityLimit(cls) ? `${spotsRemaining} tempat tersedia` : 'Dibuka'}
                             </span>
                           </div>
                         </label>

@@ -17,6 +17,8 @@ export interface ClassSchedule {
   teacherName: string;
   day: string;
   time: string;
+  /** Bilik pengajian, contoh 'Bilik At-Thobari' */
+  room?: string;
   level: string;
   ageGroup: string;
   capacity: number;
