@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { Calendar, Filter, User, HelpCircle, UserCheck, AlertTriangle, CheckCircle, RefreshCw } from 'lucide-react';
 import { useAppState } from '../StateContext';
 import { ClassSchedule } from '../types';
+import { classMatchesProgram, hasCapacityLimit, isClassAlmostFull, isClassFull, spotsRemaining as getSpotsRemaining } from '../scheduleUtils';
+
+const vacancyText = (cls: ClassSchedule, left: number) =>
+  hasCapacityLimit(cls) ? `${left} daripada ${cls.capacity} tempat masih tersedia` : 'Hubungi kami untuk semak kekosongan';
 
 interface ScheduleTableProps {
   onSelectClass: (classId: string, programId: string) => void;
@@ -40,8 +44,8 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
   // Filtered classes
   const filteredClasses = useMemo(() => {
     return classes.filter(cls => {
-      const matchProgram = selectedProgramId === 'all' || cls.programId === selectedProgramId;
-      const matchAge = selectedAge === 'all' || cls.ageGroup === selectedAge;
+      const matchProgram = selectedProgramId === 'all' || classMatchesProgram(cls, selectedProgramId);
+      const matchAge = selectedAge === 'all' || cls.ageGroup === selectedAge || cls.ageGroup === 'Semua Umur';
       const matchDay = selectedDay === 'all' || cls.day.includes(selectedDay);
       const matchLevel = selectedLevel === 'all' || cls.level === selectedLevel;
       return matchProgram && matchAge && matchDay && matchLevel;
@@ -181,9 +185,9 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
                 </thead>
                 <tbody className="divide-y divide-stone-100 text-slate-700">
                   {filteredClasses.map((cls) => {
-                    const spotsRemaining = Math.max(0, cls.capacity - cls.filled);
-                    const isFull = spotsRemaining === 0;
-                    const isAlmostFull = spotsRemaining > 0 && spotsRemaining <= 3;
+                    const spotsRemaining = getSpotsRemaining(cls);
+                    const isFull = isClassFull(cls);
+                    const isAlmostFull = isClassAlmostFull(cls);
                     
                     return (
                       <tr key={cls.id} id={`table-row-${cls.id}`} className="hover:bg-emerald-50/10 transition-colors">
@@ -196,6 +200,9 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
                               <User className="w-3.5 h-3.5 text-emerald-900" />
                               {cls.teacherName}
                             </span>
+                            {cls.room && (
+                              <span className="text-xs text-slate-500 block mt-1">{cls.room}</span>
+                            )}
                           </div>
                         </td>
 
@@ -224,7 +231,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
                           <div className="space-y-1.5">
                             {/* Visual Spot count */}
                             <span className="text-xs font-semibold block text-stone-600">
-                              {spotsRemaining} daripada {cls.capacity} tempat masih tersedia
+                              {vacancyText(cls, spotsRemaining)}
                             </span>
                             
                             {/* Badges */}
@@ -272,9 +279,9 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
             {/* Mobile Stacked Cards View */}
             <div id="schedule-mobile-cards" className="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-4">
               {filteredClasses.map((cls) => {
-                const spotsRemaining = Math.max(0, cls.capacity - cls.filled);
-                const isFull = spotsRemaining === 0;
-                const isAlmostFull = spotsRemaining > 0 && spotsRemaining <= 3;
+                const spotsRemaining = getSpotsRemaining(cls);
+                const isFull = isClassFull(cls);
+                const isAlmostFull = isClassAlmostFull(cls);
 
                 return (
                   <div 
@@ -310,6 +317,12 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
                           <span className="font-semibold text-stone-800 w-16">Guru:</span>
                           <span>{cls.teacherName}</span>
                         </div>
+                        {cls.room && (
+                          <div className="flex items-center">
+                            <span className="font-semibold text-stone-800 w-16">Bilik:</span>
+                            <span>{cls.room.replace(/^Bilik /, '')}</span>
+                          </div>
+                        )}
                         <div className="flex items-center">
                           <span className="font-semibold text-stone-800 w-16">Hari:</span>
                           <span className="bg-emerald-50 text-emerald-900 font-semibold px-2 py-0.5 rounded-md border border-emerald-900/10">
@@ -324,7 +337,7 @@ export const ScheduleTable: React.FC<ScheduleTableProps> = ({ onSelectClass }) =
 
                       <div className="bg-stone-50 border border-stone-100 p-3 rounded-xl text-[11px] text-stone-500">
                         <span className="font-semibold block text-stone-700">Kekosongan tempat:</span>
-                        <span>{spotsRemaining} daripada {cls.capacity} slot masih boleh ditempah.</span>
+                        <span>{vacancyText(cls, spotsRemaining)}</span>
                       </div>
                     </div>
 
