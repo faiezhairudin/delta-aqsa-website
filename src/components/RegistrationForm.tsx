@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CENTRE_PHONE } from '../data';
 import { useAppState } from '../StateContext';
 import { classMatchesProgram, hasCapacityLimit, isClassFull, spotsRemaining as getSpotsRemaining } from '../scheduleUtils';
 import { CheckCircle2, MessageSquare, CreditCard, BookOpen } from 'lucide-react';
@@ -89,7 +90,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   const handleWhatsappSimulate = () => {
     const text = `Assalamualaikum DELTA AQSA, saya ingin bertanya berkenaan pendaftaran anak/saya iaitu ${studentName} bagi program ${currentSelectedProgram?.title || 'Pengajian Al-Quran'}.`;
     const encoded = encodeURIComponent(text);
-    window.open(`https://wa.me/60123456789?text=${encoded}`, '_blank');
+    window.open(`https://wa.me/${CENTRE_PHONE.whatsapp}?text=${encoded}`, '_blank');
   };
 
   const handlePayRegistrationFee = () => {

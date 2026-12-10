@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { MessageSquare, Send, X } from 'lucide-react';
+import { CENTRE_PHONE, whatsappLink } from '../data';
 
 export const FloatingWhatsapp: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Array<{ text: string; sender: 'user' | 'admin'; time: string }>>([
     {
-      text: 'Assalamualaikum! Saya Ustazah Hidayah dari DELTA AQSA. Ada apa-apa yang boleh saya bantu berkenaan pendaftaran kelas Al-Quran atau tajaan infak?',
+      text: 'Assalamualaikum! Ada soalan tentang kelas Al-Quran atau infak DELTA AQSAR? Tulis mesej anda dan ia akan dihantar ke WhatsApp pusat kami.',
       sender: 'admin',
       time: 'Baru sahaja'
     }
@@ -25,19 +26,16 @@ export const FloatingWhatsapp: React.FC = () => {
     setMessage('');
     setIsTyping(true);
 
-    // Simulate Admin Auto-Reply
+    // Hantar mesej ke WhatsApp sebenar pusat
+    window.open(whatsappLink(userMsg), '_blank', 'noopener,noreferrer');
     setTimeout(() => {
       setIsTyping(false);
-      let reply = 'Terima kasih atas mesej anda. Pihak kami sedang menyemak jadual dan kekosongan kelas. Kami akan menghubungi anda semula sebentar lagi di talian ini insya-Allah.';
-      
-      if (userMsg.toLowerCase().includes('yuran') || userMsg.toLowerCase().includes('harga')) {
-        reply = 'Yuran komitmen kami bermula RM70 - RM90 sebulan bergantung kepada modul. Kami juga menyediakan biasiswa penuh tajaan asnaf sekiranya berkelayakan. Anda boleh terus meneliti butiran di laman utama kami!';
-      } else if (userMsg.toLowerCase().includes('infak') || userMsg.toLowerCase().includes('derma')) {
-        reply = 'Alhamdulillah, terima kasih atas niat jariah anda. Anda boleh menyumbang terus secara online melalui butang "Infak Kasih" di web ini. Transaksi adalah telus dan dikemas kini secara langsung.';
-      }
-
-      setMessages(prev => [...prev, { text: reply, sender: 'admin', time }]);
-    }, 1500);
+      setMessages(prev => [...prev, {
+        text: `Mesej anda dibuka dalam WhatsApp. Sila tekan Hantar di sana, dan kami akan membalas di ${CENTRE_PHONE.display} insya-Allah.`,
+        sender: 'admin',
+        time
+      }]);
+    }, 600);
   };
 
   return (

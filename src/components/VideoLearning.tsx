@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { whatsappLink } from '../data';
 import { VideoLesson } from '../types';
 import { useAppState } from '../StateContext';
 import { Play, Search, BookOpen, Clock, User, CheckCircle2, Bookmark, Share2, MessageCircle, Sparkles, X, Tv } from 'lucide-react';
@@ -328,7 +329,7 @@ export const VideoLearning: React.FC = () => {
                 </button>
 
                 <a
-                  href={`https://wa.me/60123456789?text=${encodeURIComponent(`Assalamualaikum Ustaz, saya mempunyai soalan mengenai video pembelajaran: ${activeVideo.title}`)}`}
+                  href={whatsappLink(`Assalamualaikum Ustaz, saya mempunyai soalan mengenai video pembelajaran: ${activeVideo.title}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-5 py-2.5 rounded-full text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md"

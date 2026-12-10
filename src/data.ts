@@ -499,3 +499,13 @@ export const CENTRE_LOCATION = {
     encodeURIComponent('6 Jalan Tanjung Dahan 30/16, Kampung Jalan Kebun, 40460 Shah Alam') +
     '&navigate=yes',
 };
+
+// Nombor telefon/WhatsApp sebenar pusat (disahkan oleh Faiz, Disember 2026)
+export const CENTRE_PHONE = {
+  display: '011-4962 7432',
+  tel: '+601149627432',
+  whatsapp: '601149627432',
+};
+
+export const whatsappLink = (text?: string) =>
+  `https://wa.me/${CENTRE_PHONE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;

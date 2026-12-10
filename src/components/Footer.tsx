@@ -1,5 +1,5 @@
 import React from 'react';
-import { CENTRE_LOCATION } from '../data';
+import { CENTRE_LOCATION, CENTRE_PHONE } from '../data';
 import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Clock, Heart } from 'lucide-react';
 
 interface FooterProps {
@@ -108,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegister }) =>
               </li>
               <li className="flex gap-3 items-center">
                 <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="text-slate-300 font-semibold">+60 3-5524 9988</span>
+                <a href={`tel:${CENTRE_PHONE.tel}`} className="text-slate-300 hover:text-white font-semibold">{CENTRE_PHONE.display}</a>
               </li>
               <li className="flex gap-3 items-center">
                 <Mail className="w-4 h-4 text-emerald-500 shrink-0" />
