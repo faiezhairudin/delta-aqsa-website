@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, MessageCircle } from 'lucide-react';
 import {
   INFAK_BANK,
+  INFAK_QR,
   INFAK_MONTHLY_TARGET,
   INFAK_TIERS,
   formatRM,
@@ -70,7 +71,16 @@ export const InfakSection: React.FC = () => {
 
         <div className="mt-6 grid lg:grid-cols-2 gap-4">
           <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8">
-            <p className="text-sm font-bold uppercase tracking-widest text-stone-500">Akaun bank</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-stone-500">
+              {INFAK_QR ? 'Imbas QR untuk infak terus' : 'Akaun bank'}
+            </p>
+            {INFAK_QR && (
+              <img
+                src={INFAK_QR}
+                alt="Kod QR infak DELTA AQ SAR"
+                className="mt-4 w-56 h-56 object-contain rounded-2xl border border-stone-200 bg-white p-2"
+              />
+            )}
             {bankReady ? (
               <div className="mt-4 space-y-1">
                 <p className="font-bold text-lg">{INFAK_BANK.bankName}</p>
@@ -89,6 +99,11 @@ export const InfakSection: React.FC = () => {
                   Tetapkan pemindahan berulang (standing instruction) setiap bulan di aplikasi bank anda.
                 </p>
               </div>
+            ) : INFAK_QR ? (
+              <p className="mt-4 text-stone-600">
+                Imbas dengan aplikasi bank atau e-wallet anda. Selepas infak, WhatsApp kami supaya kami boleh
+                rekodkan sebagai penyumbang bulanan.
+              </p>
             ) : (
               <p className="mt-4 text-stone-600 text-lg">
                 Butiran akaun bank akan dikongsi melalui WhatsApp. Tekan butang WhatsApp dan kami akan balas.

@@ -9,23 +9,36 @@ const sessionStyle: Record<Session, string> = {
 };
 
 const registerMessage = (k: Kelas, s: Slot) =>
-  `Assalamualaikum DELTA AQ SAR. Saya nak daftar Kelas ${k.name}, ${s.day} ${formatSlot(s)}.\nNama pelajar:\nUmur:`;
+  s.full
+    ? `Assalamualaikum DELTA AQ SAR. Kelas ${k.name}, ${s.day} ${formatSlot(s)} sudah penuh. Saya nak masuk senarai menunggu.\nNama pelajar:\nUmur:`
+    : `Assalamualaikum DELTA AQ SAR. Saya nak daftar Kelas ${k.name}, ${s.day} ${formatSlot(s)}.\nNama pelajar:\nUmur:`;
+
+const FullTag = () => (
+  <span className="rounded-full bg-red-600 text-white leading-none text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5">
+    Penuh
+  </span>
+);
 
 const SlotChip: React.FC<{ kelas: Kelas; slot: Slot; showDay?: boolean }> = ({ kelas, slot, showDay }) => (
   <a
     href={whatsappLink(registerMessage(kelas, slot))}
     target="_blank"
     rel="noopener noreferrer"
-    title={`Daftar Kelas ${kelas.name}, ${slot.day} ${formatSlot(slot)}`}
+    title={`${slot.full ? 'Senarai menunggu' : 'Daftar'} Kelas ${kelas.name}, ${slot.day} ${formatSlot(slot)}`}
     className={`block rounded-xl px-3 py-2 text-sm font-bold transition-colors ${sessionStyle[sessionOf(slot.start)]}`}
   >
     {showDay ? (
       <span className="flex items-center justify-between gap-3">
-        <span>{slot.day}</span>
+        <span className="flex items-center gap-2">
+          {slot.day} {slot.full && <FullTag />}
+        </span>
         <span>{formatSlot(slot)}</span>
       </span>
     ) : (
-      formatSlot(slot)
+      <span className="flex flex-col items-start gap-1">
+        <span className="whitespace-nowrap">{formatSlot(slot)}</span>
+        {slot.full && <FullTag />}
+      </span>
     )}
   </a>
 );
@@ -42,7 +55,8 @@ export const Timetable: React.FC = () => (
             Jadual 4 kelas
           </h2>
           <p className="mt-4 text-lg text-stone-600">
-            Semua kelas di Surau Ar-Rawdhah. Tekan masa yang sesuai untuk daftar terus melalui WhatsApp.
+            Semua kelas di Surau Ar-Rawdhah. Kelas sedia ada sudah <strong className="text-stone-900">penuh</strong>.
+            Tekan mana-mana masa untuk masuk senarai menunggu melalui WhatsApp. Jadual kelas baharu akan diumumkan.
           </p>
         </div>
         <div className="flex gap-2 text-xs font-bold">

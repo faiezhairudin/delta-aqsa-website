@@ -61,6 +61,12 @@ export const INFAK_BANK = {
   accountNumber: '', // contoh: '1234 5678 9012'
 };
 
+/**
+ * Gambar QR untuk infak terus (DuitNow / QR bank). Letak fail dalam `public/` dan tulis laluannya di sini,
+ * contoh '/qr-infak.png'. Kosong = bahagian QR tidak dipaparkan.
+ */
+export const INFAK_QR = '';
+
 export const hasBankDetails = () =>
   Boolean(INFAK_BANK.bankName && INFAK_BANK.accountName && INFAK_BANK.accountNumber);
 
@@ -75,6 +81,8 @@ export interface Slot {
   day: Day;
   start: string; // 'HH:MM' 24 jam
   end: string;
+  /** true = kelas sudah penuh (pendaftaran masuk senarai menunggu). */
+  full?: boolean;
 }
 
 export interface Kelas {
@@ -86,6 +94,8 @@ export interface Kelas {
 }
 
 // Slot sebenar dari jadual bilik Surau Ar-Rawdhah (Disember 2026).
+// Faiz sahkan semua slot ini kelas yang sudah PENUH. Jadual kelas baharu akan ditambah kemudian
+// (tambah slot tanpa `full: true` untuk kelas yang masih dibuka).
 // Subjek dan guru setiap kelas belum disahkan, jadi `subject` dibiarkan kosong.
 export const KELAS: Kelas[] = [
   {
@@ -93,16 +103,16 @@ export const KELAS: Kelas[] = [
     name: 'At-Thobari',
     subject: '',
     slots: [
-      { day: 'Isnin', start: '10:00', end: '13:00' },
-      { day: 'Isnin', start: '14:00', end: '18:00' },
-      { day: 'Isnin', start: '20:00', end: '23:00' },
-      { day: 'Selasa', start: '20:00', end: '23:00' },
-      { day: 'Rabu', start: '14:00', end: '17:00' },
-      { day: 'Rabu', start: '20:00', end: '23:00' },
-      { day: 'Khamis', start: '09:00', end: '12:00' },
-      { day: 'Khamis', start: '20:00', end: '23:00' },
-      { day: 'Sabtu', start: '09:00', end: '12:00' },
-      { day: 'Ahad', start: '09:00', end: '12:00' },
+      { day: 'Isnin', start: '10:00', end: '13:00', full: true },
+      { day: 'Isnin', start: '14:00', end: '18:00', full: true },
+      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
+      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
+      { day: 'Rabu', start: '14:00', end: '17:00', full: true },
+      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
+      { day: 'Khamis', start: '09:00', end: '12:00', full: true },
+      { day: 'Khamis', start: '20:00', end: '23:00', full: true },
+      { day: 'Sabtu', start: '09:00', end: '12:00', full: true },
+      { day: 'Ahad', start: '09:00', end: '12:00', full: true },
     ],
   },
   {
@@ -110,14 +120,14 @@ export const KELAS: Kelas[] = [
     name: 'Al-Qurtubi',
     subject: '',
     slots: [
-      { day: 'Isnin', start: '21:00', end: '00:00' },
-      { day: 'Selasa', start: '10:00', end: '13:00' },
-      { day: 'Rabu', start: '14:00', end: '18:00' },
-      { day: 'Rabu', start: '20:00', end: '23:00' },
-      { day: 'Khamis', start: '10:00', end: '13:00' },
-      { day: 'Sabtu', start: '09:00', end: '12:00' },
-      { day: 'Ahad', start: '09:00', end: '12:00' },
-      { day: 'Ahad', start: '20:00', end: '23:00' },
+      { day: 'Isnin', start: '21:00', end: '00:00', full: true },
+      { day: 'Selasa', start: '10:00', end: '13:00', full: true },
+      { day: 'Rabu', start: '14:00', end: '18:00', full: true },
+      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
+      { day: 'Khamis', start: '10:00', end: '13:00', full: true },
+      { day: 'Sabtu', start: '09:00', end: '12:00', full: true },
+      { day: 'Ahad', start: '09:00', end: '12:00', full: true },
+      { day: 'Ahad', start: '20:00', end: '23:00', full: true },
     ],
   },
   {
@@ -125,10 +135,10 @@ export const KELAS: Kelas[] = [
     name: 'An-Nawawi',
     subject: '',
     slots: [
-      { day: 'Isnin', start: '20:00', end: '23:00' },
-      { day: 'Selasa', start: '20:00', end: '23:00' },
-      { day: 'Khamis', start: '10:00', end: '13:00' },
-      { day: 'Ahad', start: '09:00', end: '14:00' },
+      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
+      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
+      { day: 'Khamis', start: '10:00', end: '13:00', full: true },
+      { day: 'Ahad', start: '09:00', end: '14:00', full: true },
     ],
   },
   {
@@ -136,11 +146,11 @@ export const KELAS: Kelas[] = [
     name: 'As-Suyuti',
     subject: '',
     slots: [
-      { day: 'Isnin', start: '20:00', end: '23:00' },
-      { day: 'Selasa', start: '20:00', end: '23:00' },
-      { day: 'Rabu', start: '20:00', end: '23:00' },
-      { day: 'Khamis', start: '09:00', end: '12:00' },
-      { day: 'Ahad', start: '09:00', end: '14:00' },
+      { day: 'Isnin', start: '20:00', end: '23:00', full: true },
+      { day: 'Selasa', start: '20:00', end: '23:00', full: true },
+      { day: 'Rabu', start: '20:00', end: '23:00', full: true },
+      { day: 'Khamis', start: '09:00', end: '12:00', full: true },
+      { day: 'Ahad', start: '09:00', end: '14:00', full: true },
     ],
   },
 ];
