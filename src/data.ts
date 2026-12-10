@@ -62,10 +62,11 @@ export const INFAK_BANK = {
 };
 
 /**
- * Gambar QR untuk infak terus (DuitNow / QR bank). Letak fail dalam `public/` dan tulis laluannya di sini,
- * contoh '/qr-infak.png'. Kosong = bahagian QR tidak dipaparkan.
+ * DuitNow QR untuk infak terus. Kandungan QR sama dengan QR bank Surau Ar-Rawdhah di laman lama
+ * (penerima: SURAU AR-RAWDHAH), dijana semula supaya jelas. Kosong = bahagian QR tidak dipaparkan.
  */
-export const INFAK_QR = '';
+export const INFAK_QR = '/qr-infak-surau.png';
+export const INFAK_QR_RECIPIENT = 'SURAU AR-RAWDHAH';
 
 export const hasBankDetails = () =>
   Boolean(INFAK_BANK.bankName && INFAK_BANK.accountName && INFAK_BANK.accountNumber);

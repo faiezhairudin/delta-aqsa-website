@@ -3,6 +3,7 @@ import { Check, Copy, MessageCircle } from 'lucide-react';
 import {
   INFAK_BANK,
   INFAK_QR,
+  INFAK_QR_RECIPIENT,
   INFAK_MONTHLY_TARGET,
   INFAK_TIERS,
   formatRM,
@@ -72,14 +73,27 @@ export const InfakSection: React.FC = () => {
         <div className="mt-6 grid lg:grid-cols-2 gap-4">
           <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8">
             <p className="text-sm font-bold uppercase tracking-widest text-stone-500">
-              {INFAK_QR ? 'Imbas QR untuk infak terus' : 'Akaun bank'}
+              {INFAK_QR ? 'Imbas DuitNow QR untuk infak terus' : 'Akaun bank'}
             </p>
             {INFAK_QR && (
-              <img
-                src={INFAK_QR}
-                alt="Kod QR infak DELTA AQ SAR"
-                className="mt-4 w-56 h-56 object-contain rounded-2xl border border-stone-200 bg-white p-2"
-              />
+              <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-5">
+                <img
+                  src={INFAK_QR}
+                  alt={`DuitNow QR infak, penerima ${INFAK_QR_RECIPIENT}`}
+                  className="w-52 h-52 object-contain rounded-2xl border border-stone-200 bg-white"
+                />
+                <div className="space-y-3">
+                  <p className="text-sm text-stone-500">Nama penerima</p>
+                  <p className="font-black text-xl text-brand -mt-2">{INFAK_QR_RECIPIENT}</p>
+                  <a
+                    href={INFAK_QR}
+                    download="qr-infak-delta-aq-sar.png"
+                    className="inline-flex items-center gap-2 rounded-full border-2 border-brand text-brand font-bold text-sm px-5 py-2.5 hover:bg-cream"
+                  >
+                    Simpan QR
+                  </a>
+                </div>
+              </div>
             )}
             {bankReady ? (
               <div className="mt-4 space-y-1">
@@ -101,8 +115,9 @@ export const InfakSection: React.FC = () => {
               </div>
             ) : INFAK_QR ? (
               <p className="mt-4 text-stone-600">
-                Imbas dengan aplikasi bank atau e-wallet anda. Selepas infak, WhatsApp kami supaya kami boleh
-                rekodkan sebagai penyumbang bulanan.
+                Imbas atau simpan QR, kemudian import dalam aplikasi bank atau e-wallet. Semak nama penerima sebelum
+                sahkan. Infak bulanan dibuat sendiri setiap bulan. Selepas infak, WhatsApp kami supaya kami boleh
+                rekodkan anda sebagai penyumbang bulanan.
               </p>
             ) : (
               <p className="mt-4 text-stone-600 text-lg">
