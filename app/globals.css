@@ -1,49 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-}
-
-:root {
-  --aqsar-emerald: #064e3b;
-  --aqsar-gold: #c79a3b;
-  --aqsar-cream: #fbf8ef;
+  --color-brand: #0b4a33;
+  --color-brand-dark: #062e20;
+  --color-gold: #c9a13b;
+  --color-gold-light: #f3e6c2;
+  --color-cream: #faf7ef;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--aqsar-cream);
-}
-
-.islamic-pattern {
-  background-color: var(--aqsar-cream);
-  background-image:
-    linear-gradient(45deg, rgba(6, 78, 59, 0.035) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(199, 154, 59, 0.035) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(199, 154, 59, 0.035) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(6, 78, 59, 0.035) 75%);
-  background-position: 0 0, 0 24px, 24px -24px, -24px 0;
-  background-size: 48px 48px;
-}
-
-.islamic-arch {
-  border-radius: 50% 50% 1.75rem 1.75rem / 18% 18% 1.75rem 1.75rem;
-}
-
-.islamic-card {
-  border-top: 3px solid rgba(199, 154, 59, 0.7);
-  box-shadow: 0 16px 45px rgba(6, 78, 59, 0.06);
-}
-
-.islamic-kicker::before,
-.islamic-kicker::after {
-  content: "✦";
-  color: var(--aqsar-gold);
-  font-size: 0.7rem;
+  background: #ffffff;
+  color: #1c1917;
 }
