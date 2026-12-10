@@ -93,7 +93,7 @@ const SessionPicker: React.FC = () => {
 const FullTimetable: React.FC = () => (
   <>
     {/* Desktop */}
-    <div className="hidden md:block rounded-3xl border border-stone-200 overflow-hidden">
+    <div className="hidden lg:block rounded-3xl border border-stone-200 overflow-hidden">
       <table className="w-full table-fixed text-left">
         <thead>
           <tr className="bg-brand text-white">
@@ -140,7 +140,7 @@ const FullTimetable: React.FC = () => (
     </div>
 
     {/* Telefon */}
-    <div className="md:hidden space-y-4">
+    <div className="lg:hidden space-y-4">
       {daysWithClasses.map((day) => {
         const dayItems = CLASSES.filter((c) => c.day === day);
         return (
