@@ -116,10 +116,10 @@ export const CLASSES: ClassItem[] = [
   // Isnin
   c('Isnin', '10:00', '12:00', 'talaqqi', 'Ust Aqram'),
   c('Isnin', '14:30', '16:30', 'tahsin', 'Cg Norizan'),
-  c('Isnin', '20:00', '22:30', 'talaqqi', 'Cg Hafiz'),
-  c('Isnin', '20:00', '22:30', 'talaqqi', 'Ust Fathi'),
-  c('Isnin', '20:00', '22:30', 'tahsin', 'Ust Atiqah'),
-  c('Isnin', '20:00', '22:30', 'tahsin', 'Ust Wirda'),
+  c('Isnin', '20:00', '22:00', 'talaqqi', 'Cg Hafiz'),
+  c('Isnin', '20:00', '22:00', 'talaqqi', 'Ust Fathi'),
+  c('Isnin', '20:00', '22:00', 'tahsin', 'Ust Atiqah'),
+  c('Isnin', '20:00', '22:00', 'tahsin', 'Ust Wirda'),
   // Selasa
   c('Selasa', '10:00', '12:00', 'talaqqi', 'Ust Fathi'),
   c('Selasa', '20:00', '22:30', 'arabLanjutan', 'Ust Fidak'),
@@ -127,15 +127,15 @@ export const CLASSES: ClassItem[] = [
   // Rabu
   c('Rabu', '14:00', '16:30', 'tahsin', 'Cg Zubir'),
   c('Rabu', '14:00', '16:30', 'tahsin', 'Cg Norsham'),
-  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Hasyim'),
-  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Abdullah'),
-  c('Rabu', '20:00', '22:30', 'tahsin', 'Cg Radzib'),
+  c('Rabu', '20:00', '22:00', 'tahsin', 'Cg Hasyim'),
+  c('Rabu', '20:00', '22:00', 'tahsin', 'Cg Abdullah'),
+  c('Rabu', '20:00', '22:00', 'tahsin', 'Cg Radzib'),
   // Khamis
   c('Khamis', '09:00', '12:00', 'tahsin', 'Cg Norizan'),
   c('Khamis', '09:00', '12:00', 'talaqqi', 'Ust Aqram'),
   c('Khamis', '09:00', '12:00', 'talaqqi', 'Ust Fathi'),
   c('Khamis', '09:00', '12:00', 'hafazan', 'Ust Aaisyah'),
-  c('Khamis', '20:00', '22:30', 'hafazan', 'Ust Zulfadhli'),
+  c('Khamis', '20:00', '22:00', 'hafazan', 'Ust Zulfadhli'),
   // Sabtu
   c('Sabtu', '09:00', '11:00', 'arabPraAsas', 'Ust Rasydan'),
   // Ahad
@@ -146,7 +146,7 @@ export const CLASSES: ClassItem[] = [
   c('Ahad', '09:00', '11:00', 'hafazan', 'Ust Nadhiroh'),
   c('Ahad', '11:00', '13:00', 'hafazan', "Ust Mun'im"),
   c('Ahad', '11:00', '13:00', 'hafazan', 'Ust Nadhiroh'),
-  c('Ahad', '20:00', '22:30', 'tahsin', 'Cg Hasyim'),
+  c('Ahad', '20:00', '22:00', 'tahsin', 'Cg Hasyim'),
 ];
 
 export const SESSIONS = ['Pagi', 'Tengah Hari & Petang', 'Malam'] as const;
@@ -155,7 +155,7 @@ export type Session = (typeof SESSIONS)[number];
 export const SESSION_HINT: Record<Session, string> = {
   Pagi: '9 pagi – 12 tengah hari',
   'Tengah Hari & Petang': '11 pagi – 4.30 petang',
-  Malam: '8 – 10.30 malam',
+  Malam: '8 – 10 malam (Selasa hingga 10.30)',
 };
 
 export const sessionOf = (cls: Pick<ClassItem, 'start'>): Session => {
