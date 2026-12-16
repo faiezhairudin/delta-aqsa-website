@@ -1,4 +1,5 @@
-import { count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { count, desc, eq, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 import { getDb } from '../../db';
 import { announcements, members } from '../../db/schema';
 import { type Announcement, type LeaderRow, type Member, type MyShareStats, shortName } from '../kariah';
@@ -65,32 +66,20 @@ export async function loadPublicAnnouncements(limit = 3): Promise<Announcement[]
   }
 }
 
-/** Bilangan pendaftaran yang dibawa oleh setiap ahli (id ahli → bilangan). */
-async function joinsByReferrer() {
-  const db = getDb();
-  if (!db) return new Map<number, number>();
-  const rows = await db
-    .select({ id: members.referredBy, n: count() })
-    .from(members)
-    .where(isNotNull(members.referredBy))
-    .groupBy(members.referredBy);
-  return new Map(rows.map((r) => [r.id as number, r.n]));
-}
-
 type Scored = { id: number; name: string; joins: number; visits: number };
 
+/** Semua ahli yang sudah bawa sekurang-kurangnya seorang ahli baru, disusun ikut markah (satu query, tanpa senarai id). */
 async function scoreboard(): Promise<Scored[]> {
   const db = getDb();
   if (!db) return [];
-  const joins = await joinsByReferrer();
-  if (!joins.size) return [];
-  const people = await db
-    .select({ id: members.id, name: members.name, visits: members.refVisits })
+  const invited = alias(members, 'invited');
+  const joins = count(invited.id);
+  return db
+    .select({ id: members.id, name: members.name, visits: members.refVisits, joins })
     .from(members)
-    .where(inArray(members.id, [...joins.keys()]));
-  return people
-    .map((p) => ({ ...p, joins: joins.get(p.id) ?? 0 }))
-    .sort((a, b) => b.joins - a.joins || b.visits - a.visits || a.id - b.id);
+    .innerJoin(invited, eq(invited.referredBy, members.id))
+    .groupBy(members.id)
+    .orderBy(desc(joins), desc(members.refVisits), members.id);
 }
 
 /** Papan Juara Kongsi di laman utama: hanya yang sudah bawa sekurang-kurangnya seorang ahli baru. */
@@ -112,7 +101,10 @@ export async function loadMyStats(code: string): Promise<MyShareStats | null> {
     .from(members)
     .where(eq(members.refCode, code));
   if (!me) return null;
-  const board = await scoreboard();
+  const board = await scoreboard().catch((error) => {
+    console.error('Gagal kira markah', error);
+    return [] as Scored[];
+  });
   const idx = board.findIndex((p) => p.id === me.id);
   return {
     name: shortName(me.name),
