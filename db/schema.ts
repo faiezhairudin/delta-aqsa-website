@@ -18,3 +18,26 @@ export const classes = sqliteTable('classes', {
   start: text('start').notNull(),
   end: text('end').notNull(),
 });
+
+/** Ahli kariah yang mendaftar melalui borang di laman utama. */
+export const members = sqliteTable('members', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  address: text('address').notNull(),
+  /** Nombor telefon dalam format 60xxxxxxxxx (untuk pautan WhatsApp). Unik supaya tiada daftar berganda. */
+  phone: text('phone').notNull().unique(),
+  email: text('email'),
+  /** Masa (ISO) ahli bersetuju data peribadi disimpan (PDPA). */
+  consentAt: text('consent_at').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+/** Pengumuman / seruan bulanan yang dipaparkan di laman utama dan dihantar kepada ahli. */
+export const announcements = sqliteTable('announcements', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  /** 1 = dipaparkan di laman utama. */
+  published: integer('published').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+});

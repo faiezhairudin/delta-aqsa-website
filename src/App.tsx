@@ -9,15 +9,28 @@ import { Timetable } from './components/Timetable';
 import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { WhatsappButton } from './components/WhatsappButton';
+import { Pengumuman } from './components/Pengumuman';
+import { DaftarKariah } from './components/DaftarKariah';
 import type { ClassItem, Subject } from './data';
+import type { Announcement } from './kariah';
 
-export default function App({ subjects, classes }: { subjects: Subject[]; classes: ClassItem[] }) {
+export default function App({
+  subjects,
+  classes,
+  announcements,
+}: {
+  subjects: Subject[];
+  classes: ClassItem[];
+  announcements: Announcement[];
+}) {
   return (
     <div className="min-h-screen bg-white text-stone-900 overflow-x-hidden">
       <Navbar />
       <main>
         <Hero />
+        <Pengumuman items={announcements} />
         <InfakSection />
+        <DaftarKariah />
         <Gallery />
         <Timetable subjects={subjects} classes={classes} />
         <LocationSection />
