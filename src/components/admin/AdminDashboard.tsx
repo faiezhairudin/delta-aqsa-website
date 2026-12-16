@@ -205,12 +205,13 @@ export const AdminDashboard: React.FC<{ initial: Data; userName: string }> = ({ 
   };
 
   const days = dayFilter === 'Semua' ? DAYS : [dayFilter];
+  const defaultDay = dayFilter === 'Semua' ? 'Isnin' : dayFilter;
   const blank: Draft = {
     subject: data.subjects[0]?.id ?? '',
     teacher: '',
-    day: dayFilter === 'Semua' ? 'Isnin' : dayFilter,
+    day: defaultDay,
     start: '20:00',
-    end: '22:30',
+    end: defaultDay === 'Selasa' ? '22:30' : '22:00',
   };
 
   return (
@@ -226,7 +227,7 @@ export const AdminDashboard: React.FC<{ initial: Data; userName: string }> = ({ 
             <a href="/#jadual" target="_blank" className={`${btn} bg-white/10 hover:bg-white/20`}>
               <ExternalLink className="w-4 h-4" /> Lihat laman
             </a>
-            <a href="/signout-with-chatgpt" className={`${btn} bg-white/10 hover:bg-white/20`}>
+            <a href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top" className={`${btn} bg-white/10 hover:bg-white/20`}>
               <LogOut className="w-4 h-4" /> Keluar
             </a>
           </div>

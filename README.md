@@ -35,7 +35,7 @@ Uji secara lokal: letak `ADMIN_EMAILS=admin@contoh.my` dalam `.dev.vars`, jalank
 npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_init.sql
 ```
 
-Lepas itu `npm run dev` dan buka `/admin` dengan pengepala `oai-authenticated-user-email: admin@contoh.my`.
+Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authenticated-user-id: local-admin` dan `oai-authenticated-user-email: admin@contoh.my`.
 
 ## Penting sebelum go-live
 

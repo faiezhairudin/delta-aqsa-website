@@ -12,7 +12,7 @@ export const subjects = sqliteTable('subjects', {
 /** Satu kelas mingguan: hari, masa, jenis kelas dan guru. */
 export const classes = sqliteTable('classes', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  subjectId: text('subject_id').notNull(),
+  subjectId: text('subject_id').notNull().references(() => subjects.id, { onDelete: 'restrict' }),
   teacher: text('teacher').notNull(),
   day: text('day').notNull(),
   start: text('start').notNull(),

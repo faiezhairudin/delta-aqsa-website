@@ -29,7 +29,8 @@ export default async function AdminPage() {
       <Shell>
         <p className="mt-3 text-stone-600">Log masuk dengan akaun ChatGPT untuk ubah jadual kelas.</p>
         <a
-          href="/signin-with-chatgpt"
+          href="/signin-with-chatgpt?return_to=%2Fadmin"
+          target="_top"
           className="mt-6 inline-block rounded-full bg-brand hover:bg-brand-dark text-white font-bold px-6 py-3"
         >
           Log masuk
@@ -45,7 +46,7 @@ export default async function AdminPage() {
           Akaun <b>{user.email}</b> belum dibenarkan masuk. Minta pentadbir tambah e-mel ini dalam tetapan laman
           (rahsia <code>ADMIN_EMAILS</code>).
         </p>
-        <a href="/signout-with-chatgpt" className="mt-6 inline-block text-brand font-bold underline">
+        <a href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top" className="mt-6 inline-block text-brand font-bold underline">
           Log keluar
         </a>
       </Shell>

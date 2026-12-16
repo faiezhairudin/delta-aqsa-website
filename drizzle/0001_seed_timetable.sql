@@ -15,13 +15,13 @@ INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Norizan', 'Isnin', '14:30', '16:30');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('talaqqi', 'Cg Hafiz', 'Isnin', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('talaqqi', 'Cg Hafiz', 'Isnin', '20:00', '22:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('talaqqi', 'Ust Fathi', 'Isnin', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('talaqqi', 'Ust Fathi', 'Isnin', '20:00', '22:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Ust Atiqah', 'Isnin', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Ust Atiqah', 'Isnin', '20:00', '22:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Ust Wirda', 'Isnin', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Ust Wirda', 'Isnin', '20:00', '22:00');
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('talaqqi', 'Ust Fathi', 'Selasa', '10:00', '12:00');
 --> statement-breakpoint
@@ -33,11 +33,11 @@ INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Norsham', 'Rabu', '14:00', '16:30');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Hasyim', 'Rabu', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Hasyim', 'Rabu', '20:00', '22:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Abdullah', 'Rabu', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Abdullah', 'Rabu', '20:00', '22:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Radzib', 'Rabu', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Radzib', 'Rabu', '20:00', '22:00');
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Norizan', 'Khamis', '09:00', '12:00');
 --> statement-breakpoint
@@ -47,7 +47,7 @@ INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('hafazan', 'Ust Aaisyah', 'Khamis', '09:00', '12:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('hafazan', 'Ust Zulfadhli', 'Khamis', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('hafazan', 'Ust Zulfadhli', 'Khamis', '20:00', '22:00');
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('arabPraAsas', 'Ust Rasydan', 'Sabtu', '09:00', '11:00');
 --> statement-breakpoint
@@ -65,4 +65,4 @@ INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('
 --> statement-breakpoint
 INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('hafazan', 'Ust Nadhiroh', 'Ahad', '11:00', '13:00');
 --> statement-breakpoint
-INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Hasyim', 'Ahad', '20:00', '22:30');
+INSERT INTO `classes` (`subject_id`, `teacher`, `day`, `start`, `end`) VALUES ('tahsin', 'Cg Hasyim', 'Ahad', '20:00', '22:00');

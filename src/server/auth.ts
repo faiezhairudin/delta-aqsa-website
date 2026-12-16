@@ -15,7 +15,18 @@ const allowedEmails = () =>
 
 /** Semak pengguna yang log masuk dengan ChatGPT (pengepala dari Sites). */
 export function checkAdmin(headers: Headers): AdminCheck {
+  if (!headers.get('oai-authenticated-user-id')) return { email: null, name: null, allowed: false };
   const email = headers.get('oai-authenticated-user-email')?.trim().toLowerCase() || null;
-  const name = headers.get('oai-authenticated-user-full-name') || null;
+  const name = readFullName(headers);
   return { email, name, allowed: Boolean(email && allowedEmails().includes(email)) };
+}
+
+function readFullName(headers: Headers): string | null {
+  const name = headers.get('oai-authenticated-user-full-name');
+  if (!name || headers.get('oai-authenticated-user-full-name-encoding') !== 'percent-encoded-utf-8') return name;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return null;
+  }
 }

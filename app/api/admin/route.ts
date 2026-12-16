@@ -14,6 +14,14 @@ const fail = (message: string, status = 400) => json({ error: message }, status)
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+function isForeignKeyError(error: unknown): boolean {
+  while (error instanceof Error) {
+    if (error.message.includes('FOREIGN KEY constraint failed')) return true;
+    error = error.cause;
+  }
+  return false;
+}
+
 type ClassInput = { subject?: unknown; teacher?: unknown; day?: unknown; start?: unknown; end?: unknown };
 
 function readClass(input: ClassInput) {
@@ -71,12 +79,17 @@ export async function POST(request: Request) {
       const parsed = readClass(body.class ?? {});
       if ('error' in parsed) return fail(parsed.error);
       if (!(await subjectExists(parsed.value.subjectId))) return fail('Jenis kelas tidak wujud.');
-      if (body.action === 'addClass') {
-        await db.insert(classes).values(parsed.value);
-      } else {
-        const id = Number(body.id);
-        if (!Number.isInteger(id)) return fail('Kelas tidak sah.');
-        await db.update(classes).set(parsed.value).where(eq(classes.id, id));
+      try {
+        if (body.action === 'addClass') {
+          await db.insert(classes).values(parsed.value);
+        } else {
+          const id = Number(body.id);
+          if (!Number.isInteger(id)) return fail('Kelas tidak sah.');
+          await db.update(classes).set(parsed.value).where(eq(classes.id, id));
+        }
+      } catch (error) {
+        if (isForeignKeyError(error)) return fail('Jenis kelas ini sudah dipadam. Pilih jenis lain.', 409);
+        throw error;
       }
       break;
     }
@@ -105,7 +118,12 @@ export async function POST(request: Request) {
       const id = String(body.id);
       const used = await db.select({ id: classes.id }).from(classes).where(eq(classes.subjectId, id));
       if (used.length) return fail(`Masih ada ${used.length} kelas guna jenis ini. Padam atau tukar kelas itu dahulu.`);
-      await db.delete(subjects).where(eq(subjects.id, id));
+      try {
+        await db.delete(subjects).where(eq(subjects.id, id));
+      } catch (error) {
+        if (isForeignKeyError(error)) return fail('Jenis ini masih digunakan. Padam atau tukar kelas itu dahulu.', 409);
+        throw error;
+      }
       break;
     }
     default:

@@ -4,7 +4,8 @@ CREATE TABLE `classes` (
 	`teacher` text NOT NULL,
 	`day` text NOT NULL,
 	`start` text NOT NULL,
-	`end` text NOT NULL
+	`end` text NOT NULL,
+	FOREIGN KEY (`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE no action ON DELETE restrict
 );
 --> statement-breakpoint
 CREATE TABLE `subjects` (
