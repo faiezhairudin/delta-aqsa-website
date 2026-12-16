@@ -39,8 +39,10 @@ const blastText = (a: Announcement) => `*${a.title}*\n\n${a.body}\n\nInfak & mak
 
 const waLink = (phone: string, text: string) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 
-function csvCell(v: string) {
-  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+function csvCell(raw: string) {
+  // Isian dari borang awam: jangan biar Excel baca sebagai formula.
+  const v = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
 function downloadCsv(members: Member[]) {
