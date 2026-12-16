@@ -47,3 +47,23 @@ export const announcements = sqliteTable('announcements', {
   published: integer('published').notNull().default(1),
   createdAt: text('created_at').notNull(),
 });
+
+/**
+ * Gambar galeri "Suasana kelas". Gambar disimpan terus dalam D1 sebagai data base64
+ * (sudah dikecilkan di pelayar sebelum dimuat naik), jadi tiada storan fail lain diperlukan.
+ */
+export const photos = sqliteTable('photos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  caption: text('caption').notNull().default(''),
+  /** Jenis fail, contoh image/jpeg. */
+  mime: text('mime').notNull(),
+  /** Gambar besar (lebar maksimum ~1600px), base64. */
+  image: text('image').notNull(),
+  /** Gambar kecil untuk grid (lebar ~600px), base64. */
+  thumb: text('thumb').notNull(),
+  /** Nombor kecil dipaparkan dahulu. */
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  /** Masa admin mengesahkan persetujuan ibu bapa atau penjaga. */
+  parentConsentConfirmedAt: text('parent_consent_confirmed_at').notNull(),
+});

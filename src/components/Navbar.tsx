@@ -4,11 +4,12 @@ const links = [
   { label: 'Infak', href: '#infak' },
   { label: 'Daftar Kariah', href: '#daftar' },
   { label: 'Juara Kongsi', href: '#juara' },
+  { label: 'Galeri', href: '#galeri' },
   { label: 'Jadual Kelas', href: '#jadual' },
   { label: 'Lokasi', href: '#lokasi' },
 ];
 
-export const Navbar: React.FC = () => (
+export const Navbar: React.FC<{ showGallery: boolean }> = ({ showGallery }) => (
   <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="#" className="flex items-center gap-2.5 shrink-0">
@@ -19,7 +20,7 @@ export const Navbar: React.FC = () => (
       </a>
 
       <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-600">
-        {links.map((l) => (
+        {links.filter((link) => showGallery || link.href !== '#galeri').map((l) => (
           <a key={l.href} href={l.href} className="hover:text-brand transition-colors">
             {l.label}
           </a>

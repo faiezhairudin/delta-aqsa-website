@@ -1,26 +1,30 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarDays, ExternalLink, LogOut, Megaphone, Trophy, Users } from 'lucide-react';
+import { CalendarDays, ExternalLink, Images, LogOut, Megaphone, Trophy, Users } from 'lucide-react';
 import type { ClassItem, Subject } from '../../data';
 import { KariahData, KariahPanel } from './KariahPanel';
 import { JuaraPanel } from './JuaraPanel';
 import { TimetablePanel, btn } from './TimetablePanel';
+import { GaleriPanel } from './GaleriPanel';
+import type { GaleriData } from '../../server/galeri';
 
-type Tab = 'ahli' | 'pengumuman' | 'juara' | 'jadual';
+type Tab = 'ahli' | 'pengumuman' | 'juara' | 'galeri' | 'jadual';
 
 const TABS: { id: Tab; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'ahli', label: 'Ahli kariah', icon: Users },
   { id: 'pengumuman', label: 'Pengumuman & blast', icon: Megaphone },
   { id: 'juara', label: 'Juara Kongsi', icon: Trophy },
+  { id: 'galeri', label: 'Galeri', icon: Images },
   { id: 'jadual', label: 'Jadual kelas', icon: CalendarDays },
 ];
 
 export const AdminDashboard: React.FC<{
   timetable: { subjects: Subject[]; classes: ClassItem[]; fromDb: boolean };
   kariah: KariahData;
+  galeri: GaleriData;
   userName: string;
-}> = ({ timetable, kariah, userName }) => {
+}> = ({ timetable, kariah, galeri, userName }) => {
   const [tab, setTab] = useState<Tab>('ahli');
 
   return (
@@ -64,6 +68,9 @@ export const AdminDashboard: React.FC<{
         </div>
         <div className={tab === 'juara' ? '' : 'hidden'}>
           <JuaraPanel initial={kariah} />
+        </div>
+        <div className={tab === 'galeri' ? '' : 'hidden'}>
+          <GaleriPanel initial={galeri} />
         </div>
         <div className={tab === 'jadual' ? '' : 'hidden'}>
           <TimetablePanel initial={timetable} />
