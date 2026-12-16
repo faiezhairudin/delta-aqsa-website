@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, UserPlus } from 'lucide-react';
+import { getMyCode, getReferrer, setMyCode } from '../refTracking';
+import { ShareCard } from './ShareCard';
 
 const input =
   'w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
@@ -13,6 +15,7 @@ export const DaftarKariah: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<null | 'new' | 'already'>(null);
+  const [code, setCode] = useState<string | null>(null);
 
   const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [k]: e.target.value });
@@ -25,11 +28,14 @@ export const DaftarKariah: React.FC = () => {
       const res = await fetch('/api/daftar', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...form, consent }),
+        body: JSON.stringify({ ...form, consent, ref: getMyCode() ?? getReferrer() }),
       });
       const data: any = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Gagal daftar. Cuba lagi.');
       setDone(data.already ? 'already' : 'new');
+      setCode(data.refCode ?? null);
+      // Daftar orang lain di telefon yang sama: pautan & markah kekal milik orang pertama.
+      if (data.refCode && !getMyCode()) setMyCode(data.refCode);
       setForm(empty);
       setConsent(false);
     } catch (err) {
@@ -53,22 +59,30 @@ export const DaftarKariah: React.FC = () => {
           <ul className="mt-6 space-y-2 text-white/80">
             <li>• Pengumuman kelas, kuliah dan program Ramadan</li>
             <li>• Peringatan infak bulanan untuk gaji guru dan bil surau</li>
+            <li>• Pautan kongsi sendiri untuk game Juara Kongsi</li>
             <li>• Maklumat anda hanya untuk kegunaan DELTA AQ SAR & Surau Ar-Rawdhah</li>
           </ul>
         </div>
 
         <div className="rounded-3xl bg-white text-stone-900 p-6 sm:p-8 shadow-2xl">
           {done ? (
-            <div className="text-center py-6">
+            <div className="text-center py-2">
               <CheckCircle2 className="w-14 h-14 text-brand mx-auto" />
               <p className="mt-4 text-2xl font-black text-brand">
                 {done === 'new' ? 'Terima kasih, anda sudah berdaftar!' : 'Nombor ini sudah berdaftar.'}
               </p>
               <p className="mt-2 text-stone-600">
-                {done === 'new'
-                  ? 'InsyaAllah kami akan hubungi anda setiap bulan dengan pengumuman terbaru.'
-                  : 'Terima kasih. Anda sudah dalam senarai ahli kariah kami.'}
+                {code
+                  ? 'Langkah seterusnya: kongsi seruan infak kepada keluarga dan kawan. Setiap orang yang daftar melalui pautan anda = 1 markah dalam Juara Kongsi.'
+                  : done === 'new'
+                    ? 'InsyaAllah kami akan hubungi anda setiap bulan dengan pengumuman terbaru.'
+                    : 'Terima kasih. Anda sudah dalam senarai ahli kariah kami.'}
               </p>
+              {code && (
+                <div className="mt-5">
+                  <ShareCard code={code} />
+                </div>
+              )}
               <button onClick={() => setDone(null)} className="mt-6 text-brand font-bold underline">
                 Daftar orang lain
               </button>
@@ -128,7 +142,8 @@ export const DaftarKariah: React.FC = () => {
                 />
                 <span>
                   Saya setuju DELTA AQ SAR & Surau Ar-Rawdhah menyimpan maklumat ini dan menghubungi saya melalui WhatsApp
-                  atau e-mel untuk pengumuman dan infak. Maklumat tidak akan dikongsi dengan pihak lain. Saya boleh minta
+                  atau e-mel untuk pengumuman dan infak. Maklumat tidak akan dikongsi dengan pihak lain. Jika saya ajak orang
+                  lain, nama ringkas saya (contoh: Ahmad R.) boleh dipapar di Papan Juara. Saya boleh minta
                   nama saya dibuang bila-bila masa melalui WhatsApp.
                 </span>
               </label>

@@ -30,6 +30,12 @@ export const members = sqliteTable('members', {
   /** Masa (ISO) ahli bersetuju data peribadi disimpan (PDPA). */
   consentAt: text('consent_at').notNull(),
   createdAt: text('created_at').notNull(),
+  /** Kod pautan kongsi peribadi (?ref=KOD) untuk game "Juara Kongsi". */
+  refCode: text('ref_code').unique(),
+  /** Ahli yang kongsi pautan yang membawa pendaftaran ini. */
+  referredBy: integer('referred_by'),
+  /** Berapa pelawat baru buka pautan kongsi ahli ini (sekali bagi setiap pelayar). */
+  refVisits: integer('ref_visits').notNull().default(0),
 });
 
 /** Pengumuman / seruan bulanan yang dipaparkan di laman utama dan dihantar kepada ahli. */

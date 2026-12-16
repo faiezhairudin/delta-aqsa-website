@@ -97,6 +97,7 @@ const MembersSection: React.FC<{ data: KariahData; busy: boolean; run: (b: unkno
     );
   }, [data.members, q]);
   const emails = data.members.map((m) => m.email).filter(Boolean) as string[];
+  const names = useMemo(() => new Map(data.members.map((m) => [m.id, m.name])), [data.members]);
   const thisMonth = new Date().toISOString().slice(0, 7);
 
   return (
@@ -162,7 +163,10 @@ const MembersSection: React.FC<{ data: KariahData; busy: boolean; run: (b: unkno
                   )}
                 </p>
                 <p className="text-sm text-stone-500 whitespace-pre-line">{m.address}</p>
-                <p className="text-xs text-stone-400 mt-0.5">Daftar {formatDate(m.createdAt)}</p>
+                <p className="text-xs text-stone-400 mt-0.5">
+                  Daftar {formatDate(m.createdAt)}
+                  {m.referredBy != null && names.has(m.referredBy) && <> · dijemput oleh {names.get(m.referredBy)}</>}
+                </p>
               </div>
               <button
                 disabled={busy}

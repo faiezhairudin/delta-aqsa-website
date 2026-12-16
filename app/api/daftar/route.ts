@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { getDb } from '../../../db';
 import { members } from '../../../db/schema';
-import { normalizePhone } from '../../../src/kariah';
+import { cleanRefCode, makeRefCode, normalizePhone, shortName } from '../../../src/kariah';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,16 +37,45 @@ export async function POST(request: Request) {
   if (email && !EMAIL.test(email)) return fail('Alamat e-mel tidak sah.');
   if (body.consent !== true) return fail('Sila tanda persetujuan untuk kami simpan maklumat anda.');
 
-  const existing = await db.select({ id: members.id }).from(members).where(eq(members.phone, phone));
-  if (existing.length) return json({ ok: true, already: true });
+  // Sudah berdaftar: pulangkan pautan kongsi sedia ada (beri kod jika ahli lama belum ada).
+  const alreadyRegistered = async () => {
+    const [m] = await db
+      .select({ id: members.id, name: members.name, refCode: members.refCode })
+      .from(members)
+      .where(eq(members.phone, phone));
+    if (!m) return null;
+    let refCode = m.refCode;
+    if (!refCode) {
+      refCode = makeRefCode();
+      await db.update(members).set({ refCode }).where(eq(members.id, m.id));
+    }
+    return json({ ok: true, already: true, refCode, name: shortName(m.name) });
+  };
+
+  const existing = await alreadyRegistered();
+  if (existing) return existing;
+
+  // Siapa yang kongsi pautan kepada orang ini (game Juara Kongsi).
+  let referredBy: number | null = null;
+  const ref = cleanRefCode(body.ref);
+  if (ref) {
+    const [r] = await db.select({ id: members.id }).from(members).where(eq(members.refCode, ref));
+    referredBy = r?.id ?? null;
+  }
 
   const now = new Date().toISOString();
-  try {
-    await db.insert(members).values({ name, address, phone, email, consentAt: now, createdAt: now });
-  } catch (error) {
-    // Dua pendaftaran serentak dengan nombor yang sama.
-    if (String((error as Error)?.message ?? error).includes('UNIQUE')) return json({ ok: true, already: true });
-    throw error;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const refCode = makeRefCode();
+    try {
+      await db.insert(members).values({ name, address, phone, email, consentAt: now, createdAt: now, refCode, referredBy });
+      return json({ ok: true, refCode, name: shortName(name) });
+    } catch (error) {
+      const msg = String((error as Error)?.message ?? error);
+      if (!msg.includes('UNIQUE')) throw error;
+      // Dua pendaftaran serentak dengan nombor yang sama.
+      if (msg.includes('phone')) return (await alreadyRegistered()) ?? json({ ok: true, already: true });
+      // Kod kongsi bertembung (jarang): cuba kod lain.
+    }
   }
-  return json({ ok: true });
+  return fail('Gagal daftar. Cuba lagi.', 500);
 }

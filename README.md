@@ -51,6 +51,14 @@ Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authent
 - Gambar disimpan dalam D1 (jadual `photos`, base64) dan dihantar oleh `/api/galeri/[id]` (`?saiz=kecil` untuk grid). Tiada storan R2 diperlukan.
 - Migrasi: `drizzle/0003_photos.sql`.
 
+## Game Juara Kongsi
+
+- Selepas daftar, setiap ahli dapat pautan sendiri `/?ref=KOD#infak` dengan butang Kongsi di WhatsApp. Ahli lama dapat kod melalui migrasi `drizzle/0004_referrals.sql`.
+- Pelawat yang buka pautan disimpan dalam pelayar (`localStorage`); bila dia daftar, `members.referred_by` = ahli yang kongsi. Lawatan dikira sekali bagi setiap pelayar (`ref_visits`).
+- Laman utama `#juara`: Papan Juara (nama ringkas sahaja, contoh "Ahmad R.") + markah sendiri. API awam: `/api/kongsi`.
+- `/admin` tab **Juara Kongsi**: kedudukan bulan ini / semua masa, siapa dijemput, CSV, WhatsApp tahniah, hantar pautan kepada ahli.
+- Infak sebenar (QR/bank) tidak dapat dijejak; markah = ahli baru yang daftar melalui pautan.
+
 ## Penting sebelum go-live
 
 Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya boleh dilihat oleh pelawat laman.
