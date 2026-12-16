@@ -1,7 +1,6 @@
 import { asc, desc } from 'drizzle-orm';
 import { getDb } from '../../db';
 import { photos } from '../../db/schema';
-import { PHOTOS } from '../data';
 import { Photo, photoUrl } from '../galeri';
 
 export interface GaleriData {
@@ -10,12 +9,9 @@ export interface GaleriData {
   fromDb: boolean;
 }
 
-/** Senarai gambar (tanpa data gambar), mengikut susunan. Jika pangkalan data tiada, guna PHOTOS dalam data.ts. */
+/** Senarai gambar yang dimuat naik melalui galeri, mengikut susunan. */
 export async function loadGaleri(): Promise<GaleriData> {
-  const fallback: GaleriData = {
-    photos: PHOTOS.map((p, i) => ({ id: -(i + 1), caption: p.caption, src: p.src, thumb: p.src })),
-    fromDb: false,
-  };
+  const fallback: GaleriData = { photos: [], fromDb: false };
   const db = getDb();
   if (!db) return fallback;
   try {

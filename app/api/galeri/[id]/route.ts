@@ -22,8 +22,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return new Response(bytes, {
     headers: {
       'content-type': row.mime,
-      // Setiap id hanya ada satu gambar yang tidak berubah, jadi boleh disimpan lama dalam cache.
-      'cache-control': 'public, max-age=31536000, immutable',
+      // Setiap permintaan perlu menyemak sama ada gambar masih diterbitkan.
+      'cache-control': 'no-store',
     },
   });
 }

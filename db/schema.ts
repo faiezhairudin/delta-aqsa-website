@@ -58,4 +58,6 @@ export const photos = sqliteTable('photos', {
   /** Nombor kecil dipaparkan dahulu. */
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
+  /** Masa admin mengesahkan persetujuan ibu bapa atau penjaga. */
+  parentConsentConfirmedAt: text('parent_consent_confirmed_at').notNull(),
 });

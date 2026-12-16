@@ -236,6 +236,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "parent_consent_confirmed_at": {
+          "name": "parent_consent_confirmed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},

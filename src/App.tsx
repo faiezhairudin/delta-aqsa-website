@@ -28,7 +28,7 @@ export default function App({
 }) {
   return (
     <div className="min-h-screen bg-white text-stone-900 overflow-x-hidden">
-      <Navbar />
+      <Navbar showGallery={photos.length > 0} />
       <main>
         <Hero />
         <Pengumuman items={announcements} />

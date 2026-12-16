@@ -47,6 +47,7 @@ Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authent
 
 - Bahagian "Suasana kelas" (`#galeri`) di laman utama dipaparkan bila ada sekurang-kurangnya satu gambar.
 - Di `/admin` tab **Galeri**: muat naik gambar (dikecilkan dalam pelayar ke ~1600px dan ~600px), tukar kapsyen, susun dan padam.
+- Sebelum memilih gambar, admin mesti mengesahkan persetujuan ibu bapa atau penjaga setiap kanak-kanak yang boleh dikenal pasti dalam gambar. Masa pengesahan direkodkan bagi setiap gambar.
 - Gambar disimpan dalam D1 (jadual `photos`, base64) dan dihantar oleh `/api/galeri/[id]` (`?saiz=kecil` untuk grid). Tiada storan R2 diperlukan.
 - Migrasi: `drizzle/0003_photos.sql`.
 

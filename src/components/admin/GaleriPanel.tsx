@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Save, Trash2 } from 'lucide-react';
+import { MAX_PHOTO_BASE64_LENGTH } from '../../galeri';
 import type { GaleriData } from '../../server/galeri';
 import { btn, input } from './TimetablePanel';
 
@@ -35,7 +36,10 @@ function loadImage(file: File): Promise<HTMLImageElement> {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`"${file.name}" bukan gambar yang boleh dibaca (cuba JPG atau PNG).`));
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`"${file.name}" bukan gambar yang boleh dibaca (cuba JPG atau PNG).`));
+    };
     img.src = url;
   });
 }
@@ -43,9 +47,12 @@ function loadImage(file: File): Promise<HTMLImageElement> {
 async function prepare(file: File) {
   const img = await loadImage(file);
   try {
-    let image = await resize(img, 1600, 0.82);
-    if (image.length > 1_800_000) image = await resize(img, 1200, 0.75);
     const thumb = await resize(img, 600, 0.75);
+    let image = await resize(img, 1600, 0.82);
+    if (image.length + thumb.length > MAX_PHOTO_BASE64_LENGTH) image = await resize(img, 1200, 0.75);
+    if (image.length + thumb.length > MAX_PHOTO_BASE64_LENGTH) {
+      throw new Error(`"${file.name}" masih terlalu besar selepas dikecilkan.`);
+    }
     return { mime: 'image/jpeg', image, thumb };
   } finally {
     URL.revokeObjectURL(img.src);
@@ -56,9 +63,11 @@ export const GaleriPanel: React.FC<{ initial: GaleriData }> = ({ initial }) => {
   const [data, setData] = useState(initial);
   const [captions, setCaptions] = useState<Record<number, string>>({});
   const [caption, setCaption] = useState('');
+  const [parentConsentConfirmed, setParentConsentConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const canUpload = data.fromDb && parentConsentConfirmed && !busy;
 
   const run = async (fn: () => Promise<GaleriData | void>, done?: string) => {
     setBusy(true);
@@ -76,16 +85,17 @@ export const GaleriPanel: React.FC<{ initial: GaleriData }> = ({ initial }) => {
 
   const upload = (files: FileList | null) => {
     const list = Array.from(files ?? []);
-    if (list.length === 0) return;
+    if (!canUpload || list.length === 0) return;
+    setParentConsentConfirmed(false);
+    if (fileRef.current) fileRef.current.value = '';
     run(async () => {
       let last: GaleriData | undefined;
       for (const [i, file] of list.entries()) {
         setStatus({ ok: true, text: `Memuat naik ${i + 1} daripada ${list.length}...` });
-        last = await send({ action: 'add', caption, ...(await prepare(file)) });
+        last = await send({ action: 'add', caption, parentConsentConfirmed, ...(await prepare(file)) });
         setData(last);
       }
       setCaption('');
-      if (fileRef.current) fileRef.current.value = '';
       return last;
     }, list.length === 1 ? 'Gambar ditambah.' : `${list.length} gambar ditambah.`);
   };
@@ -110,8 +120,19 @@ export const GaleriPanel: React.FC<{ initial: GaleriData }> = ({ initial }) => {
         <h2 className="text-xl font-black text-brand">Tambah gambar</h2>
         <p className="mt-1 text-sm text-stone-600">
           Pilih satu atau beberapa gambar dari telefon. Gambar akan dikecilkan secara automatik sebelum dimuat naik.
-          Pastikan ibu bapa bersetuju gambar anak mereka dipaparkan.
         </p>
+        <label className="mt-4 flex items-start gap-3 text-sm text-stone-700">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 accent-[#0b4a33]"
+            checked={parentConsentConfirmed}
+            disabled={busy || !data.fromDb}
+            onChange={(e) => setParentConsentConfirmed(e.target.checked)}
+          />
+          <span>
+            Untuk semua gambar yang dipilih, saya mengesahkan ibu bapa atau penjaga setiap kanak-kanak yang boleh dikenal pasti sudah bersetuju gambar mereka dipaparkan di laman awam.
+          </span>
+        </label>
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] items-end">
           <label className="text-sm font-semibold text-stone-600">
             Kapsyen (pilihan, untuk semua gambar yang dipilih)
@@ -123,7 +144,7 @@ export const GaleriPanel: React.FC<{ initial: GaleriData }> = ({ initial }) => {
               placeholder="cth. Kelas Talaqqi bersama Ust Aqram"
             />
           </label>
-          <label className={`${btn} bg-brand hover:bg-brand-dark text-white cursor-pointer ${busy || !data.fromDb ? 'pointer-events-none opacity-50' : ''}`}>
+          <label className={`${btn} bg-brand hover:bg-brand-dark text-white cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${!canUpload ? 'pointer-events-none opacity-50' : ''}`}>
             <ImagePlus className="w-4 h-4" /> Pilih gambar
             <input
               ref={fileRef}
@@ -131,7 +152,7 @@ export const GaleriPanel: React.FC<{ initial: GaleriData }> = ({ initial }) => {
               accept="image/*"
               multiple
               className="sr-only"
-              disabled={busy || !data.fromDb}
+              disabled={!canUpload}
               onChange={(e) => upload(e.target.files)}
             />
           </label>

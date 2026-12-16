@@ -3,6 +3,7 @@ import { getDb } from '../../../../db';
 import { photos } from '../../../../db/schema';
 import { checkAdmin } from '../../../../src/server/auth';
 import { loadGaleri } from '../../../../src/server/galeri';
+import { MAX_PHOTO_BASE64_LENGTH } from '../../../../src/galeri';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,10 +12,7 @@ const json = (body: unknown, status = 200) =>
 const fail = (message: string, status = 400) => json({ error: message }, status);
 
 const MIMES = ['image/jpeg', 'image/webp', 'image/png'];
-/** Had saiz base64 (~1.4MB gambar besar, ~300KB gambar kecil). D1 hadkan satu baris kepada 2MB. */
-const MAX_IMAGE = 1_900_000;
-const MAX_THUMB = 400_000;
-const isBase64 = (s: unknown): s is string => typeof s === 'string' && s.length > 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(s);
+const isBase64 = (s: string) => s.length > 0 && s.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(s);
 const readCaption = (v: unknown) => String(v ?? '').trim().slice(0, 200);
 
 export async function GET(request: Request) {
@@ -33,23 +31,28 @@ export async function POST(request: Request) {
   } catch {
     return fail('Permintaan tidak sah.');
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return fail('Permintaan tidak sah.');
   const id = Number(body.id);
 
   switch (body.action) {
     case 'add': {
+      if (body.parentConsentConfirmed !== true) return fail('Sahkan persetujuan ibu bapa atau penjaga sebelum memuat naik gambar.');
       const { mime, image, thumb } = body;
       if (!MIMES.includes(mime)) return fail('Jenis gambar tidak disokong.');
+      if (typeof image !== 'string' || typeof thumb !== 'string') return fail('Gambar tidak sah.');
+      if (image.length + thumb.length > MAX_PHOTO_BASE64_LENGTH) return fail('Gambar terlalu besar.');
       if (!isBase64(image) || !isBase64(thumb)) return fail('Gambar tidak sah.');
-      if (image.length > MAX_IMAGE || thumb.length > MAX_THUMB) return fail('Gambar terlalu besar.');
       // Gambar baru dipaparkan paling depan.
       const [{ min }] = await db.select({ min: sql<number>`coalesce(min(${photos.sortOrder}), 0)` }).from(photos);
+      const now = new Date().toISOString();
       await db.insert(photos).values({
         caption: readCaption(body.caption),
         mime,
         image,
         thumb,
         sortOrder: Number(min) - 1,
-        createdAt: new Date().toISOString(),
+        createdAt: now,
+        parentConsentConfirmedAt: now,
       });
       break;
     }
