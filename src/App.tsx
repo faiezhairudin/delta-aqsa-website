@@ -9,8 +9,9 @@ import { Timetable } from './components/Timetable';
 import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { WhatsappButton } from './components/WhatsappButton';
+import type { ClassItem, Subject } from './data';
 
-export default function App() {
+export default function App({ subjects, classes }: { subjects: Subject[]; classes: ClassItem[] }) {
   return (
     <div className="min-h-screen bg-white text-stone-900 overflow-x-hidden">
       <Navbar />
@@ -18,7 +19,7 @@ export default function App() {
         <Hero />
         <InfakSection />
         <Gallery />
-        <Timetable />
+        <Timetable subjects={subjects} classes={classes} />
         <LocationSection />
       </main>
       <Footer />

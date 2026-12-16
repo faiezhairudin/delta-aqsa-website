@@ -8,7 +8,8 @@ const { d1, r2 } = hostingConfig;
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
-  d1_databases: d1 ? [] : [],
+  // Pangkalan data tempatan untuk `npm run dev` sahaja. Sites sediakan D1 sebenar semasa publish.
+  d1_databases: d1 ? [{ binding: d1, database_name: "delta-aqsa-local", database_id: "local", migrations_dir: "drizzle" }] : [],
   r2_buckets: r2 ? [] : [],
 };
 

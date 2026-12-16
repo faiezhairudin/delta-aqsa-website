@@ -13,3 +13,4 @@ outputs/
 *.tsbuildinfo
 .env*
 !.env.example
+.dev.vars

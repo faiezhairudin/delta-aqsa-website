@@ -21,10 +21,22 @@ npm run start
 
 Build production akan dijana di dalam `dist/`. Gunakan Node.js 22.13 atau lebih baharu.
 
+## Dashboard admin (`/admin`)
+
+Jadual kelas dan jenis kelas disimpan dalam pangkalan data D1 Sites (`DB` dalam `.openai/hosting.json`) dan diubah di `/admin`.
+
+- Log masuk guna "Sign in with ChatGPT". Hanya e-mel dalam rahsia `ADMIN_EMAILS` (dipisah dengan koma) boleh ubah data. Tetapkan di Sites: More actions > Settings, tanda sebagai secret.
+- Skema: `db/schema.ts`. Migrasi: `drizzle/` (`0001_seed_timetable.sql` isi jadual asal). Jana migrasi baru dengan `npm run db:generate`.
+- Jika pangkalan data tiada, laman utama guna jadual asal dalam `src/data.ts`.
+
+Uji secara lokal: letak `ADMIN_EMAILS=admin@contoh.my` dalam `.dev.vars`, jalankan `npm run build`, kemudian untuk setiap fail dalam `drizzle/`:
+
+```bash
+npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_init.sql
+```
+
+Lepas itu `npm run dev` dan buka `/admin` dengan pengepala `oai-authenticated-user-email: admin@contoh.my`.
+
 ## Penting sebelum go-live
-
-Versi ini ialah prototaip frontend. Portal admin, pendaftaran, notifikasi, video dan rekod infak menggunakan `localStorage`, jadi data hanya wujud dalam pelayar/peranti yang sama. Gerbang FPX/kad ialah simulasi dan tidak memproses wang sebenar. Nombor WhatsApp serta beberapa video masih menggunakan nilai contoh.
-
-Sebelum digunakan untuk operasi sebenar, sambungkan backend/database, autentikasi admin, gerbang pembayaran sebenar, dan gantikan semua nombor, video, gambar, tenaga pengajar, jadual serta kandungan contoh dengan maklumat DELTA AQSA yang telah disahkan.
 
 Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya boleh dilihat oleh pelawat laman.
