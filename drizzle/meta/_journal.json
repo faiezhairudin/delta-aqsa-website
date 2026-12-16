@@ -22,6 +22,13 @@
       "when": 1797394989069,
       "tag": "0002_members_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797431177299,
+      "tag": "0004_referrals",
+      "breakpoints": true
     }
   ]
 }

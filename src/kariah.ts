@@ -8,6 +8,27 @@ export interface Member {
   phone: string;
   email: string | null;
   createdAt: string;
+  /** Kod pautan kongsi peribadi. */
+  refCode: string | null;
+  /** id ahli yang menjemput (melalui pautan kongsi). */
+  referredBy: number | null;
+  /** Pelawat baru yang buka pautan kongsi ahli ini. */
+  refVisits: number;
+}
+
+/** Satu baris Papan Juara Kongsi di laman utama: nama pendek sahaja (PDPA). */
+export interface LeaderRow {
+  name: string;
+  joins: number;
+  visits: number;
+}
+
+/** Markah peribadi untuk ahli yang ada kod kongsi. */
+export interface MyShareStats {
+  name: string;
+  joins: number;
+  visits: number;
+  rank: number | null;
 }
 
 export interface Announcement {
@@ -36,3 +57,47 @@ export function formatPhone(phone: string): string {
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
+
+// ---------------------------------------------------------------- Game "Juara Kongsi"
+
+/** Huruf mudah dibaca (tiada 0/O, 1/I/L). */
+const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+export function makeRefCode(length = 6): string {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('');
+}
+
+/** Kod kongsi yang sah: huruf/nombor sahaja. Pulang null jika tidak sah. */
+export function cleanRefCode(raw: unknown): string | null {
+  const c = String(raw ?? '').trim().toUpperCase();
+  return /^[A-Z0-9]{4,12}$/.test(c) ? c : null;
+}
+
+/** "Ahmad Rizal bin Ali" → "Ahmad R." : untuk paparan awam. */
+export function shortName(full: string): string {
+  const parts = full.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'Ahli kariah';
+  const first = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+  const next = parts.slice(1).find((p) => !/^(bin|binti|bt|b|a\/l|a\/p)$/i.test(p));
+  return next ? `${first} ${next.charAt(0).toUpperCase()}.` : first;
+}
+
+/** Awal bulan semasa (waktu Malaysia) dalam ISO UTC, untuk banding dengan createdAt. */
+export function monthStartIso(now = new Date()): string {
+  const myt = new Date(now.getTime() + 8 * 3600_000);
+  return new Date(Date.UTC(myt.getUTCFullYear(), myt.getUTCMonth(), 1) - 8 * 3600_000).toISOString();
+}
+
+export const shareUrl = (origin: string, code: string) => `${origin}/?ref=${code}#infak`;
+
+export const shareMessage = (url: string) =>
+  'Assalamualaikum. Saya dah daftar sebagai ahli kariah Surau Ar-Rawdhah.\n\n' +
+  'Kelas Al-Quran DELTA AQ SAR di surau kita perlukan RM10,000 sebulan untuk gaji guru dan bil surau. ' +
+  'Jom sama-sama infak bulanan, dan daftar ahli kariah (percuma) di sini:\n' +
+  url;
+
+/** Kunci localStorage. */
+export const LS_REF = 'dq_ref';
+export const LS_MY_CODE = 'dq_my_code';

@@ -43,6 +43,14 @@ Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authent
 - Di `/admin`: tab **Ahli kariah** (cari, muat turun CSV, salin nombor/e-mel) dan tab **Pengumuman & blast** (tulis pengumuman yang dipaparkan di atas laman utama, kemudian hantar satu-satu melalui pautan WhatsApp `wa.me` atau sekali gus melalui Gmail BCC). Tiada bayaran API.
 - Migrasi: `drizzle/0002_members_announcements.sql`.
 
+## Game Juara Kongsi
+
+- Selepas daftar, setiap ahli dapat pautan sendiri `/?ref=KOD#infak` dengan butang Kongsi di WhatsApp. Ahli lama dapat kod melalui migrasi `drizzle/0004_referrals.sql`.
+- Pelawat yang buka pautan disimpan dalam pelayar (`localStorage`); bila dia daftar, `members.referred_by` = ahli yang kongsi. Lawatan dikira sekali bagi setiap pelayar (`ref_visits`).
+- Laman utama `#juara`: Papan Juara (nama ringkas sahaja, contoh "Ahmad R.") + markah sendiri. API awam: `/api/kongsi`.
+- `/admin` tab **Juara Kongsi**: kedudukan bulan ini / semua masa, siapa dijemput, CSV, WhatsApp tahniah, hantar pautan kepada ahli.
+- Infak sebenar (QR/bank) tidak dapat dijejak; markah = ahli baru yang daftar melalui pautan.
+
 ## Penting sebelum go-live
 
 Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya boleh dilihat oleh pelawat laman.

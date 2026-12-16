@@ -3,6 +3,7 @@ import React from 'react';
 const links = [
   { label: 'Infak', href: '#infak' },
   { label: 'Daftar Kariah', href: '#daftar' },
+  { label: 'Juara Kongsi', href: '#juara' },
   { label: 'Jadual Kelas', href: '#jadual' },
   { label: 'Lokasi', href: '#lokasi' },
 ];

@@ -1,16 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarDays, ExternalLink, LogOut, Megaphone, Users } from 'lucide-react';
+import { CalendarDays, ExternalLink, LogOut, Megaphone, Trophy, Users } from 'lucide-react';
 import type { ClassItem, Subject } from '../../data';
 import { KariahData, KariahPanel } from './KariahPanel';
+import { JuaraPanel } from './JuaraPanel';
 import { TimetablePanel, btn } from './TimetablePanel';
 
-type Tab = 'ahli' | 'pengumuman' | 'jadual';
+type Tab = 'ahli' | 'pengumuman' | 'juara' | 'jadual';
 
 const TABS: { id: Tab; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'ahli', label: 'Ahli kariah', icon: Users },
   { id: 'pengumuman', label: 'Pengumuman & blast', icon: Megaphone },
+  { id: 'juara', label: 'Juara Kongsi', icon: Trophy },
   { id: 'jadual', label: 'Jadual kelas', icon: CalendarDays },
 ];
 
@@ -59,6 +61,9 @@ export const AdminDashboard: React.FC<{
         {/* Semua panel kekal dimuatkan supaya data tidak hilang bila tukar tab. */}
         <div className={tab === 'ahli' || tab === 'pengumuman' ? '' : 'hidden'}>
           <KariahPanel initial={kariah} view={tab === 'pengumuman' ? 'pengumuman' : 'ahli'} />
+        </div>
+        <div className={tab === 'juara' ? '' : 'hidden'}>
+          <JuaraPanel initial={kariah} />
         </div>
         <div className={tab === 'jadual' ? '' : 'hidden'}>
           <TimetablePanel initial={timetable} />

@@ -11,18 +11,23 @@ import { Footer } from './components/Footer';
 import { WhatsappButton } from './components/WhatsappButton';
 import { Pengumuman } from './components/Pengumuman';
 import { DaftarKariah } from './components/DaftarKariah';
+import { JuaraKongsi } from './components/JuaraKongsi';
+import { useRefCapture } from './refTracking';
 import type { ClassItem, Subject } from './data';
-import type { Announcement } from './kariah';
+import type { Announcement, LeaderRow } from './kariah';
 
 export default function App({
   subjects,
   classes,
   announcements,
+  leaderboard,
 }: {
   subjects: Subject[];
   classes: ClassItem[];
   announcements: Announcement[];
+  leaderboard: LeaderRow[];
 }) {
+  useRefCapture();
   return (
     <div className="min-h-screen bg-white text-stone-900 overflow-x-hidden">
       <Navbar />
@@ -31,6 +36,7 @@ export default function App({
         <Pengumuman items={announcements} />
         <InfakSection />
         <DaftarKariah />
+        <JuaraKongsi initial={leaderboard} />
         <Gallery />
         <Timetable subjects={subjects} classes={classes} />
         <LocationSection />
