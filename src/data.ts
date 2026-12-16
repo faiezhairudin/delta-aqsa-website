@@ -78,25 +78,50 @@ export const formatRM = (n: number) => `RM${n.toLocaleString('en-MY')}`;
 
 // ---------- Jadual kelas ----------
 // Sumber: "Jadual Pengajian Keseluruhan" Surau Ar-Rawdhah / DELTA AQ SAR (dari Faiz, 10 Dis 2026).
-// Semua kelas di bawah sedang berjalan. Untuk tambah kelas, tambah satu baris dalam CLASSES.
+// Jadual sebenar kini diurus di dashboard /admin dan disimpan dalam pangkalan data.
+// Senarai di bawah ialah salinan asal, dipakai hanya jika pangkalan data tiada.
 
 export const DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'] as const;
 export type Day = (typeof DAYS)[number];
 
-export const SUBJECTS = {
-  talaqqi: { name: 'Talaqqi Bersanad', color: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
-  tahsin: { name: 'Tashih & Tahsin Al-Quran', color: 'bg-amber-100 text-amber-900 border-amber-300' },
-  hafazan: { name: 'Hafazan Al-Quran', color: 'bg-sky-100 text-sky-900 border-sky-300' },
-  arabPraAsas: { name: 'Kursus Pra-Asas Bahasa Arab', color: 'bg-rose-100 text-rose-900 border-rose-300' },
-  arabLanjutan: { name: 'Kursus Lanjutan Bahasa Arab', color: 'bg-rose-100 text-rose-900 border-rose-300' },
-  maknaSurah: {
-    name: 'Memahami & Menghayati Makna Surah Hafazan',
-    color: 'bg-violet-100 text-violet-900 border-violet-300',
-  },
+/** Pilihan warna untuk jenis kelas (dipilih di dashboard admin). */
+export const SUBJECT_COLORS = {
+  emerald: { label: 'Hijau', className: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+  amber: { label: 'Kuning', className: 'bg-amber-100 text-amber-900 border-amber-300' },
+  sky: { label: 'Biru', className: 'bg-sky-100 text-sky-900 border-sky-300' },
+  rose: { label: 'Merah jambu', className: 'bg-rose-100 text-rose-900 border-rose-300' },
+  violet: { label: 'Ungu', className: 'bg-violet-100 text-violet-900 border-violet-300' },
+  orange: { label: 'Oren', className: 'bg-orange-100 text-orange-900 border-orange-300' },
+  teal: { label: 'Hijau laut', className: 'bg-teal-100 text-teal-900 border-teal-300' },
+  stone: { label: 'Kelabu', className: 'bg-stone-100 text-stone-900 border-stone-300' },
 } as const;
-export type SubjectId = keyof typeof SUBJECTS;
+export type ColorKey = keyof typeof SUBJECT_COLORS;
+
+export const colorClass = (key: string) =>
+  (SUBJECT_COLORS[key as ColorKey] ?? SUBJECT_COLORS.stone).className;
+
+export interface Subject {
+  id: string;
+  name: string;
+  color: string; // kunci SUBJECT_COLORS
+}
+
+/**
+ * Jenis kelas asal. Selepas pangkalan data dihidupkan, jenis kelas diurus di /admin
+ * dan senarai ini hanya dipakai jika pangkalan data tiada.
+ */
+export const DEFAULT_SUBJECTS: Subject[] = [
+  { id: 'talaqqi', name: 'Talaqqi Bersanad', color: 'emerald' },
+  { id: 'tahsin', name: 'Tashih & Tahsin Al-Quran', color: 'amber' },
+  { id: 'hafazan', name: 'Hafazan Al-Quran', color: 'sky' },
+  { id: 'arabPraAsas', name: 'Kursus Pra-Asas Bahasa Arab', color: 'rose' },
+  { id: 'arabLanjutan', name: 'Kursus Lanjutan Bahasa Arab', color: 'rose' },
+  { id: 'maknaSurah', name: 'Memahami & Menghayati Makna Surah Hafazan', color: 'violet' },
+];
+export type SubjectId = string;
 
 export interface ClassItem {
+  id?: number;
   subject: SubjectId;
   teacher: string;
   day: Day;
@@ -112,6 +137,7 @@ const c = (day: Day, start: string, end: string, subject: SubjectId, teacher: st
   teacher,
 });
 
+/** Jadual asal. Selepas pangkalan data dihidupkan, jadual diurus di /admin. */
 export const CLASSES: ClassItem[] = [
   // Isnin
   c('Isnin', '10:00', '12:00', 'talaqqi', 'Ust Aqram'),
