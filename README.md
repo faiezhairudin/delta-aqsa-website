@@ -37,6 +37,12 @@ npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-
 
 Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authenticated-user-id: local-admin` dan `oai-authenticated-user-email: admin@contoh.my`.
 
+## Ahli kariah & pengumuman
+
+- Borang awam "Daftar Ahli Kariah" (`#daftar`) hantar ke `/api/daftar` dan simpan dalam jadual `members` (nombor telefon unik, persetujuan PDPA wajib).
+- Di `/admin`: tab **Ahli kariah** (cari, muat turun CSV, salin nombor/e-mel) dan tab **Pengumuman & blast** (tulis pengumuman yang dipaparkan di atas laman utama, kemudian hantar satu-satu melalui pautan WhatsApp `wa.me` atau sekali gus melalui Gmail BCC). Tiada bayaran API.
+- Migrasi: `drizzle/0002_members_announcements.sql`.
+
 ## Penting sebelum go-live
 
 Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya boleh dilihat oleh pelawat laman.
