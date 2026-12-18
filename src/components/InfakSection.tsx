@@ -1,35 +1,16 @@
-import React, { useState } from 'react';
-import { Check, Copy, MessageCircle } from 'lucide-react';
-import {
-  INFAK_BANK,
-  INFAK_QR,
-  INFAK_QR_RECIPIENT,
-  INFAK_MONTHLY_TARGET,
-  INFAK_TIERS,
-  formatRM,
-  hasBankDetails,
-  whatsappLink,
-} from '../data';
+import React from 'react';
+import { Download, MessageCircle } from 'lucide-react';
+import { INFAK_FUNDS, INFAK_QR_RECIPIENT, INFAK_MONTHLY_TARGET, INFAK_TIERS, formatRM, whatsappLink } from '../data';
 
 const monthlyMessage = (amount?: number) =>
   amount
     ? `Assalamualaikum DELTA AQ SAR. Saya nak jadi penyumbang bulanan sebanyak ${formatRM(amount)} sebulan. Boleh kongsi cara infak?`
     : 'Assalamualaikum DELTA AQ SAR. Saya nak jadi penyumbang bulanan. Boleh kongsi cara infak?';
 
+const doneMessage = (fund: string) =>
+  `Assalamualaikum DELTA AQ SAR. Saya dah infak ke ${fund}. Boleh rekodkan?`;
+
 export const InfakSection: React.FC = () => {
-  const [copied, setCopied] = useState(false);
-  const bankReady = hasBankDetails();
-
-  const copyAccount = async () => {
-    try {
-      await navigator.clipboard.writeText(INFAK_BANK.accountNumber.replace(/\s/g, ''));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard tidak dibenarkan: abaikan */
-    }
-  };
-
   return (
     <section id="infak" className="bg-cream py-20 md:py-28">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -70,78 +51,75 @@ export const InfakSection: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-6 grid lg:grid-cols-2 gap-4">
-          <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8">
-            <p className="text-sm font-bold uppercase tracking-widest text-stone-500">
-              {INFAK_QR ? 'Imbas DuitNow QR untuk infak terus' : 'Akaun bank'}
-            </p>
-            {INFAK_QR && (
-              <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-5">
-                <img
-                  src={INFAK_QR}
-                  alt={`DuitNow QR infak, penerima ${INFAK_QR_RECIPIENT}`}
-                  className="w-52 h-52 object-contain rounded-2xl border border-stone-200 bg-white"
-                />
-                <div className="space-y-3">
-                  <p className="text-sm text-stone-500">Nama penerima</p>
-                  <p className="font-black text-xl text-brand -mt-2">{INFAK_QR_RECIPIENT}</p>
-                  <a
-                    href={INFAK_QR}
-                    download="qr-infak-delta-aq-sar.png"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-brand text-brand font-bold text-sm px-5 py-2.5 hover:bg-cream"
-                  >
-                    Simpan QR
-                  </a>
-                </div>
-              </div>
-            )}
-            {bankReady ? (
-              <div className="mt-4 space-y-1">
-                <p className="font-bold text-lg">{INFAK_BANK.bankName}</p>
-                <p className="text-stone-600">{INFAK_BANK.accountName}</p>
-                <div className="flex items-center gap-3 pt-2">
-                  <p className="text-2xl sm:text-3xl font-black tracking-wide text-brand">{INFAK_BANK.accountNumber}</p>
-                  <button
-                    onClick={copyAccount}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3 py-1.5 text-sm font-semibold hover:border-brand"
-                  >
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    {copied ? 'Disalin' : 'Salin'}
-                  </button>
-                </div>
-                <p className="pt-3 text-sm text-stone-500">
-                  Tetapkan pemindahan berulang (standing instruction) setiap bulan di aplikasi bank anda.
-                </p>
-              </div>
-            ) : INFAK_QR ? (
-              <p className="mt-4 text-stone-600">
-                Imbas atau simpan QR, kemudian import dalam aplikasi bank atau e-wallet. Semak nama penerima sebelum
-                sahkan. Infak bulanan dibuat sendiri setiap bulan. Selepas infak, WhatsApp kami supaya kami boleh
-                rekodkan anda sebagai penyumbang bulanan.
-              </p>
-            ) : (
-              <p className="mt-4 text-stone-600 text-lg">
-                Butiran akaun bank akan dikongsi melalui WhatsApp. Tekan butang WhatsApp dan kami akan balas.
-              </p>
-            )}
-          </div>
+        <div id="tabung" className="mt-16 scroll-mt-24">
+          <p className="text-sm font-bold uppercase tracking-widest text-gold">Pilih tabung</p>
+          <h3 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-brand">
+            Infak ke mana anda selesa.
+          </h3>
+          <p className="mt-3 max-w-2xl text-stone-600">
+            Setiap tabung ada DuitNow QR sendiri. Tekan <strong>Simpan QR</strong>, kemudian import gambar itu dalam
+            aplikasi bank atau e-wallet. Semua QR atas nama <strong>{INFAK_QR_RECIPIENT}</strong> (Bank Islam).
+          </p>
 
-          <div className="rounded-3xl bg-brand-dark text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-gold">Ada soalan atau nak infak sekali?</p>
-              <p className="mt-3 text-white/80 text-lg">
-                Infak sekali juga dialu-alukan. Mesej kami terus di WhatsApp.
-              </p>
-            </div>
-            <a
-              href={whatsappLink(monthlyMessage())}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white font-extrabold px-8 py-4 transition-colors"
-            >
-              <MessageCircle className="w-5 h-5" /> WhatsApp Kami
-            </a>
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {INFAK_FUNDS.map((fund) => (
+              <div
+                key={fund.id}
+                id={`tabung-${fund.id}`}
+                className="rounded-3xl bg-white border border-stone-200 p-4 sm:p-6 flex flex-col"
+              >
+                <a
+                  href={fund.card}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-2xl border border-stone-200 bg-white p-2"
+                  aria-label={`Buka DuitNow QR ${fund.qrName}`}
+                >
+                  <img
+                    src={fund.code}
+                    alt={`DuitNow QR ${fund.qrName}, penerima ${INFAK_QR_RECIPIENT}`}
+                    loading="lazy"
+                    className="w-full aspect-square object-contain"
+                  />
+                </a>
+                <p className="mt-4 font-black text-lg sm:text-xl text-brand leading-tight">{fund.label}</p>
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-stone-500">{fund.qrName}</p>
+                <p className="mt-3 text-sm text-stone-600 flex-1">{fund.purpose}</p>
+                <a
+                  href={fund.card}
+                  download={`${fund.card.slice(1)}`}
+                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white font-bold text-sm px-4 py-2.5 hover:bg-brand-dark"
+                >
+                  <Download className="w-4 h-4" /> Simpan QR
+                </a>
+                <a
+                  href={whatsappLink(doneMessage(fund.qrName))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 text-center text-xs sm:text-sm font-semibold text-stone-500 hover:text-brand"
+                >
+                  Dah infak? Beritahu kami
+                </a>
+              </div>
+            ))}
           </div>
+        </div>
+
+        <div className="mt-6 rounded-3xl bg-brand-dark text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-widest text-gold">Ada soalan atau nak jadi penyumbang bulanan?</p>
+            <p className="mt-2 text-white/80 text-lg">
+              Infak bulanan dibuat sendiri setiap bulan. WhatsApp kami supaya kami boleh rekodkan anda.
+            </p>
+          </div>
+          <a
+            href={whatsappLink(monthlyMessage())}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white font-extrabold px-8 py-4 transition-colors"
+          >
+            <MessageCircle className="w-5 h-5" /> WhatsApp Kami
+          </a>
         </div>
       </div>
     </section>
