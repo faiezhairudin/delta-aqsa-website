@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 const links = [
   { label: 'Infak', href: '#infak' },
@@ -9,30 +10,55 @@ const links = [
   { label: 'Lokasi', href: '#lokasi' },
 ];
 
-export const Navbar: React.FC<{ showGallery: boolean }> = ({ showGallery }) => (
-  <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#" className="flex items-center gap-2.5 shrink-0">
-        <img src="/delta-aq-sar-logo.jpeg" alt="Logo DELTA AQ SAR" className="w-10 h-10 object-contain" />
-        <span className="font-black tracking-tight text-brand text-lg leading-none">
-          DELTA <span className="text-gold">AQ SAR</span>
-        </span>
-      </a>
+/** Telus di atas hero yang gelap, jadi kaca hijau gelap bila pelawat skrol ke bawah. */
+export const Navbar: React.FC<{ showGallery: boolean }> = ({ showGallery }) => {
+  const [scrolled, setScrolled] = useState(false);
 
-      <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-600">
-        {links.filter((link) => showGallery || link.href !== '#galeri').map((l) => (
-          <a key={l.href} href={l.href} className="hover:text-brand transition-colors">
-            {l.label}
-          </a>
-        ))}
-      </nav>
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-      <a
-        href="#infak"
-        className="rounded-full bg-gold hover:bg-[#b58d2c] text-brand-dark font-bold text-sm px-5 py-2.5 transition-colors"
-      >
-        Infak Bulanan
-      </a>
-    </div>
-  </header>
-);
+  return (
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-300 ${
+        scrolled ? 'bg-brand-dark/90 backdrop-blur-md border-b border-white/10' : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
+        <a href="#" className="flex items-center gap-2.5 shrink-0">
+          <span className="w-10 h-10 rounded-full bg-white overflow-hidden ring-1 ring-white/30">
+            <span
+              role="img"
+              aria-label="Logo DELTA AQ SAR"
+              className="block w-full h-full bg-no-repeat bg-[length:250%] bg-[position:50%_27%]"
+              style={{ backgroundImage: 'url(/delta-aq-sar-logo.jpeg)' }}
+            />
+          </span>
+          <span className="font-black tracking-tight text-white text-lg leading-none">
+            DELTA <span className="text-gold">AQ SAR</span>
+          </span>
+        </a>
+
+        <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-white/75">
+          {links
+            .filter((link) => showGallery || link.href !== '#galeri')
+            .map((l) => (
+              <a key={l.href} href={l.href} className="hover:text-white transition-colors">
+                {l.label}
+              </a>
+            ))}
+        </nav>
+
+        <a
+          href="#infak"
+          className="inline-flex items-center gap-2 rounded-full border border-white/40 hover:border-gold hover:bg-gold hover:text-brand-dark text-white font-semibold text-sm px-5 py-2.5 transition-colors"
+        >
+          Infak Bulanan <ArrowRight className="w-4 h-4" aria-hidden />
+        </a>
+      </div>
+    </header>
+  );
+};

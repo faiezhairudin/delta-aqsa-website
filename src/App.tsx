@@ -32,10 +32,10 @@ export default function App({
 }) {
   useRefCapture();
   return (
-    <div className="min-h-screen bg-white text-stone-900 overflow-x-hidden">
+    <div className="min-h-screen bg-white text-stone-900 overflow-x-clip">
       <Navbar showGallery={photos.length > 0} />
       <main>
-        <Hero />
+        <Hero classes={classes} photos={photos} />
         <Pengumuman items={announcements} />
         <InfakSection />
         <DaftarKariah />
