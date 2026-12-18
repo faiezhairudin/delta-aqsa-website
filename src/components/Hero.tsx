@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, BookOpen, CalendarDays, HandHeart, Landmark, QrCode, Users, Zap } from 'lucide-react';
 import { DAYS, INFAK_FUNDS, INFAK_MONTHLY_TARGET, INFAK_NEEDS, formatRM } from '../data';
 import type { ClassItem } from '../data';
-import type { Photo } from '../galeri';
 
 /** Corak bintang lapan bucu (gaya geometri Islam) untuk latar, sangat halus. */
 const STAR_PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
@@ -40,8 +39,7 @@ const DayBars: React.FC<{ counts: number[] }> = ({ counts }) => {
   );
 };
 
-export const Hero: React.FC<{ classes: ClassItem[]; photos: Photo[] }> = ({ classes, photos }) => {
-  const bg = photos[0];
+export const Hero: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
   const [gaji, bil] = INFAK_NEEDS;
   const perDay = DAYS.map((d) => classes.filter((c) => c.day === d).length);
   const activeDays = perDay.filter(Boolean).length;
@@ -104,19 +102,15 @@ export const Hero: React.FC<{ classes: ClassItem[]; photos: Photo[] }> = ({ clas
 
   return (
     <section className="relative -mt-16 md:-mt-20 pt-16 md:pt-20 min-h-[100svh] flex flex-col overflow-hidden bg-brand-dark text-white">
-      {/* Latar: gambar kelas jika ada, jika tiada guna kecerunan hijau + cahaya emas + corak geometri. */}
+      {/* Latar: kecerunan hijau + cahaya emas + corak geometri, sama tona dengan seluruh laman. */}
       <div className="absolute inset-0" aria-hidden>
-        {bg ? (
-          <img src={bg.src} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full bg-[radial-gradient(ellipse_at_70%_40%,#14704d_0%,#0b4a33_35%,#062e20_70%,#03190f_100%)]" />
-        )}
+        <div className="w-full h-full bg-[radial-gradient(ellipse_at_70%_40%,#14704d_0%,#0b4a33_35%,#062e20_75%)]" />
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: STAR_PATTERN, backgroundSize: '64px 64px' }} />
         {/* Sinar cahaya dari atas kanan, macam cahaya pagi masuk ke surau. */}
         <div className="absolute -top-1/4 right-[8%] w-[60%] h-[140%] rotate-[18deg] bg-[linear-gradient(180deg,rgba(243,230,194,0.22)_0%,rgba(243,230,194,0.05)_45%,transparent_75%)] blur-2xl" />
         <div className="absolute -top-1/4 right-[28%] w-[14%] h-[120%] rotate-[18deg] bg-[linear-gradient(180deg,rgba(243,230,194,0.18)_0%,transparent_70%)] blur-xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,25,15,0.92)_0%,rgba(3,25,15,0.65)_40%,rgba(3,25,15,0.15)_75%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#03190f] to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,46,32,0.9)_0%,rgba(6,46,32,0.55)_40%,rgba(6,46,32,0)_75%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-dark to-transparent" />
       </div>
 
       <div className="relative flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 grid lg:grid-cols-12 gap-10 items-center py-10 lg:py-16">

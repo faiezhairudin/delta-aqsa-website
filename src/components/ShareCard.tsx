@@ -26,9 +26,9 @@ export const ShareCard: React.FC<{ code: string; compact?: boolean }> = ({ code,
   };
 
   return (
-    <div className={compact ? '' : 'rounded-2xl bg-cream p-4 text-left'}>
-      <p className="text-sm font-semibold text-stone-500">Pautan kongsi anda</p>
-      <p className="mt-1 font-mono text-sm break-all text-brand font-bold">{url}</p>
+    <div className={compact ? '' : 'rounded-2xl bg-white/[0.06] border border-white/15 p-4 text-left'}>
+      <p className="text-sm font-semibold text-white/60">Pautan kongsi anda</p>
+      <p className="mt-1 font-mono text-sm break-all text-gold font-bold">{url}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
@@ -42,7 +42,7 @@ export const ShareCard: React.FC<{ code: string; compact?: boolean }> = ({ code,
           <button
             type="button"
             onClick={() => navigator.share({ text: shareMessage(''), url }).catch(() => {})}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white font-extrabold px-5 py-3"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gold hover:bg-[#d9b453] text-brand-dark font-extrabold px-5 py-3"
           >
             <Share2 className="w-5 h-5" /> Kongsi lain
           </button>
@@ -50,7 +50,7 @@ export const ShareCard: React.FC<{ code: string; compact?: boolean }> = ({ code,
           <button
             type="button"
             onClick={copy}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-brand-dark text-white font-extrabold px-5 py-3"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gold hover:bg-[#d9b453] text-brand-dark font-extrabold px-5 py-3"
           >
             {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />} {copied ? 'Disalin' : 'Salin pautan'}
           </button>

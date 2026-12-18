@@ -2,7 +2,7 @@ import React from 'react';
 import { CENTRE_EMAIL, CENTRE_LOCATION, CENTRE_PHONE, whatsappLink } from '../data';
 
 export const Footer: React.FC = () => (
-  <footer className="bg-brand-dark text-white/70">
+  <footer className="border-t border-white/10 text-white/70">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-3 gap-10">
       <div>
         <div className="inline-block rounded-2xl bg-white p-2">
