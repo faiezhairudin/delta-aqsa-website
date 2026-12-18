@@ -54,13 +54,13 @@ const SessionPicker: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
               aria-pressed={active}
               className={`rounded-2xl sm:rounded-3xl p-3 sm:p-6 text-left transition-all border-2 ${
                 active
-                  ? 'bg-brand border-brand text-white shadow-xl'
-                  : 'bg-white border-stone-200 text-stone-800 hover:border-brand'
+                  ? 'bg-gold border-gold text-brand-dark shadow-xl'
+                  : 'bg-white/[0.06] backdrop-blur-sm border-white/15 text-white hover:border-gold'
               }`}
             >
-              <span className={active ? 'text-gold' : 'text-brand'}>{sessionIcon[s]}</span>
+              <span className={active ? 'text-brand-dark' : 'text-gold'}>{sessionIcon[s]}</span>
               <span className="mt-2 block font-black text-sm sm:text-2xl leading-tight">{s}</span>
-              <span className={`mt-1 hidden sm:block text-sm ${active ? 'text-white/70' : 'text-stone-500'}`}>
+              <span className={`mt-1 hidden sm:block text-sm ${active ? 'text-brand-dark/70' : 'text-white/60'}`}>
                 {SESSION_HINT[s]}
               </span>
             </button>
@@ -72,11 +72,11 @@ const SessionPicker: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
         {daysWithClasses
           .filter((d) => items.some((c) => c.day === d))
           .map((day) => (
-            <div key={day} className="rounded-3xl border border-stone-200 bg-white p-5">
-              <p className="text-xl font-black text-brand">{day}</p>
+            <div key={day} className="rounded-3xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-5">
+              <p className="text-xl font-black text-gold">{day}</p>
               {groupByTime(items.filter((c) => c.day === day)).map((g) => (
                 <div key={g.start} className="mt-3">
-                  <p className="text-sm font-bold text-stone-500">{formatRange(g)}</p>
+                  <p className="text-sm font-bold text-white/60">{formatRange(g)}</p>
                   <div className="mt-2 space-y-2">
                     {g.items.map((c) => (
                       <ClassChip key={c.id ?? `${c.subject}-${c.teacher}`} cls={c} />
@@ -98,10 +98,10 @@ const FullTimetable: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
   return (
   <>
     {/* Desktop */}
-    <div className="hidden lg:block rounded-3xl border border-stone-200 overflow-hidden">
+    <div className="hidden lg:block rounded-3xl border border-white/15 overflow-hidden">
       <table className="w-full table-fixed text-left">
         <thead>
-          <tr className="bg-brand text-white">
+          <tr className="bg-white/10 text-gold">
             <th className="w-32 px-5 py-4 text-sm font-bold uppercase tracking-wider">Hari</th>
             {SESSIONS.map((s) => (
               <th key={s} className="px-4 py-4">
@@ -114,18 +114,18 @@ const FullTimetable: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
           {DAYS.map((day, i) => {
             const dayItems = classes.filter((c) => c.day === day);
             return (
-              <tr key={day} className={`border-t border-stone-200 ${i % 2 ? 'bg-stone-50' : 'bg-white'}`}>
-                <td className="px-5 py-4 font-black text-lg text-stone-900 align-top">{day}</td>
+              <tr key={day} className={`border-t border-white/15 ${i % 2 ? 'bg-white/[0.03]' : 'bg-white/[0.06]'}`}>
+                <td className="px-5 py-4 font-black text-lg text-white align-top">{day}</td>
                 {SESSIONS.map((s) => {
                   const groups = groupByTime(dayItems.filter((c) => sessionOf(c) === s));
                   return (
                     <td key={s} className="px-3 py-3 align-top">
                       {groups.length === 0 ? (
-                        <span className="block py-2 text-stone-300">–</span>
+                        <span className="block py-2 text-white/30">–</span>
                       ) : (
                         groups.map((g) => (
                           <div key={g.start} className="mb-3 last:mb-0">
-                            <p className="text-xs font-bold text-stone-500 mb-1.5">{formatRange(g)}</p>
+                            <p className="text-xs font-bold text-white/60 mb-1.5">{formatRange(g)}</p>
                             <div className="space-y-1.5">
                               {g.items.map((c) => (
                                 <ClassChip key={c.id ?? `${c.subject}-${c.teacher}`} cls={c} compact />
@@ -149,12 +149,12 @@ const FullTimetable: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
       {daysWithClasses.map((day) => {
         const dayItems = classes.filter((c) => c.day === day);
         return (
-          <div key={day} className="rounded-3xl border border-stone-200 overflow-hidden">
-            <p className="bg-brand text-white font-black text-xl px-5 py-3">{day}</p>
+          <div key={day} className="rounded-3xl border border-white/15 overflow-hidden">
+            <p className="bg-white/10 text-gold font-black text-xl px-5 py-3">{day}</p>
             <div className="p-4 space-y-4">
               {groupByTime(dayItems).map((g) => (
                 <div key={g.start}>
-                  <p className="text-sm font-bold text-stone-500 mb-1.5">
+                  <p className="text-sm font-bold text-white/60 mb-1.5">
                     {sessionOf(g)} · {formatRange(g)}
                   </p>
                   <div className="space-y-1.5">
@@ -169,7 +169,7 @@ const FullTimetable: React.FC<{ classes: ClassItem[] }> = ({ classes }) => {
         );
       })}
       {daysWithout.length > 0 && (
-        <p className="text-sm text-stone-500 px-1">Tiada kelas pada hari {daysWithout.join(', ')}.</p>
+        <p className="text-sm text-white/60 px-1">Tiada kelas pada hari {daysWithout.join(', ')}.</p>
       )}
     </div>
   </>
@@ -181,12 +181,12 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
   const usedSubjects = subjects.filter((s) => classes.some((c) => c.subject === s.id));
   return (
   <SubjectsContext.Provider value={subjectMap}>
-  <section id="jadual" className="py-20 md:py-28 bg-white">
+  <section id="jadual" className="border-t border-white/10 py-20 md:py-28">
     <div className="max-w-6xl mx-auto px-4 sm:px-6">
       <div className="max-w-2xl">
         <p className="text-sm font-bold uppercase tracking-widest text-gold">Kelas sedang berjalan</p>
-        <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-brand leading-tight">Jadual kelas</h2>
-        <p className="mt-4 text-lg text-stone-600">
+        <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">Jadual kelas</h2>
+        <p className="mt-4 text-lg text-white/70">
           {classes.length} kelas setiap minggu di Surau Ar-Rawdhah. Pilih waktu yang sesuai untuk lihat kelas dan guru.
         </p>
       </div>
@@ -215,7 +215,7 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
 
       <div className="mt-16">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-brand">Jadual penuh seminggu</h3>
+          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white">Jadual penuh seminggu</h3>
           <div className="flex flex-wrap gap-2">
             {usedSubjects.map((s) => (
               <span key={s.id} className={`rounded-full border px-3 py-1 text-xs font-bold ${colorClass(s.color)}`}>

@@ -46,11 +46,11 @@ export const Gallery: React.FC<{ photos: Photo[] }> = ({ photos }) => {
   if (photos.length === 0) return null;
 
   return (
-    <section id="galeri" className="py-20 md:py-28 bg-cream scroll-mt-16">
+    <section id="galeri" className="border-t border-white/10 py-20 md:py-28 scroll-mt-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <p className="text-sm font-bold uppercase tracking-widest text-gold">Galeri</p>
-        <h2 className="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-brand">Suasana kelas</h2>
-        <p className="mt-4 text-lg text-stone-600 max-w-2xl">
+        <h2 className="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-white">Suasana kelas</h2>
+        <p className="mt-4 text-lg text-white/70 max-w-2xl">
           Pelajar kecil dan dewasa belajar Al‑Quran bersama guru setiap minggu. Infak anda yang memastikan kelas ini terus
           berjalan.
         </p>
@@ -63,7 +63,7 @@ export const Gallery: React.FC<{ photos: Photo[] }> = ({ photos }) => {
                 openerRef.current = event.currentTarget;
                 setOpen(i);
               }}
-              className={`group relative overflow-hidden rounded-2xl bg-stone-200 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-gold ${
+              className={`group relative overflow-hidden rounded-2xl bg-white/5 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-gold ${
                 i === 0 && photos.length % 3 === 0 ? 'col-span-2 row-span-2' : ''
               }`}
             >

@@ -4,7 +4,7 @@ import { getMyCode, getReferrer, setMyCode } from '../refTracking';
 import { ShareCard } from './ShareCard';
 
 const input =
-  'w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
+  'w-full rounded-2xl border border-white/20 bg-white/5 text-white placeholder:text-white/40 px-4 py-3 text-base focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30';
 
 const empty = { name: '', address: '', phone: '', email: '', website: '' };
 
@@ -46,7 +46,7 @@ export const DaftarKariah: React.FC = () => {
   };
 
   return (
-    <section id="daftar" className="bg-brand text-white py-20 md:py-28">
+    <section id="daftar" className="border-t border-white/10 py-20 md:py-28">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
         <div>
           <p className="text-sm font-bold uppercase tracking-widest text-gold">Ahli kariah</p>
@@ -64,14 +64,14 @@ export const DaftarKariah: React.FC = () => {
           </ul>
         </div>
 
-        <div className="rounded-3xl bg-white text-stone-900 p-6 sm:p-8 shadow-2xl">
+        <div className="rounded-3xl bg-white/[0.06] backdrop-blur-sm border border-white/15 text-white p-6 sm:p-8 shadow-2xl">
           {done ? (
             <div className="text-center py-2">
-              <CheckCircle2 className="w-14 h-14 text-brand mx-auto" />
-              <p className="mt-4 text-2xl font-black text-brand">
+              <CheckCircle2 className="w-14 h-14 text-gold mx-auto" />
+              <p className="mt-4 text-2xl font-black text-white">
                 {done === 'new' ? 'Terima kasih, anda sudah berdaftar!' : 'Nombor ini sudah berdaftar.'}
               </p>
-              <p className="mt-2 text-stone-600">
+              <p className="mt-2 text-white/70">
                 {code
                   ? 'Langkah seterusnya: kongsi seruan infak kepada keluarga dan kawan. Setiap orang yang daftar melalui pautan anda = 1 markah dalam Juara Kongsi.'
                   : done === 'new'
@@ -83,17 +83,17 @@ export const DaftarKariah: React.FC = () => {
                   <ShareCard code={code} />
                 </div>
               )}
-              <button onClick={() => setDone(null)} className="mt-6 text-brand font-bold underline">
+              <button onClick={() => setDone(null)} className="mt-6 text-gold font-bold underline">
                 Daftar orang lain
               </button>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
-              <label className="block text-sm font-semibold text-stone-600">
+              <label className="block text-sm font-semibold text-white/70">
                 Nama penuh *
                 <input className={`${input} mt-1`} value={form.name} onChange={set('name')} autoComplete="name" required />
               </label>
-              <label className="block text-sm font-semibold text-stone-600">
+              <label className="block text-sm font-semibold text-white/70">
                 Alamat rumah *
                 <textarea
                   className={`${input} mt-1`}
@@ -104,7 +104,7 @@ export const DaftarKariah: React.FC = () => {
                   required
                 />
               </label>
-              <label className="block text-sm font-semibold text-stone-600">
+              <label className="block text-sm font-semibold text-white/70">
                 No. telefon (WhatsApp) *
                 <input
                   className={`${input} mt-1`}
@@ -117,8 +117,8 @@ export const DaftarKariah: React.FC = () => {
                   required
                 />
               </label>
-              <label className="block text-sm font-semibold text-stone-600">
-                E-mel <span className="font-normal text-stone-400">(jika ada)</span>
+              <label className="block text-sm font-semibold text-white/70">
+                E-mel <span className="font-normal text-white/50">(jika ada)</span>
                 <input className={`${input} mt-1`} type="email" value={form.email} onChange={set('email')} autoComplete="email" />
               </label>
               {/* Perangkap bot: tersembunyi daripada manusia. */}
@@ -132,12 +132,12 @@ export const DaftarKariah: React.FC = () => {
                 className="hidden"
                 aria-hidden="true"
               />
-              <label className="flex gap-3 items-start text-sm text-stone-600">
+              <label className="flex gap-3 items-start text-sm text-white/70">
                 <input
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-1 w-5 h-5 accent-[#0b4a33] shrink-0"
+                  className="mt-1 w-5 h-5 accent-[#c9a13b] shrink-0"
                   required
                 />
                 <span>
@@ -147,7 +147,7 @@ export const DaftarKariah: React.FC = () => {
                   nama saya dibuang bila-bila masa melalui WhatsApp.
                 </span>
               </label>
-              {error && <p className="rounded-xl bg-red-50 border border-red-200 text-red-800 p-3 font-semibold">{error}</p>}
+              {error && <p className="rounded-xl bg-red-500/15 border border-red-400/40 text-red-200 p-3 font-semibold">{error}</p>}
               <button
                 type="submit"
                 disabled={busy}
