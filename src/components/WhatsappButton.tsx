@@ -1,15 +1,110 @@
-import React from 'react';
-import { MessageCircle } from 'lucide-react';
-import { whatsappLink } from '../data';
+"use client";
 
-export const WhatsappButton: React.FC = () => (
-  <a
-    href={whatsappLink('Assalamualaikum DELTA AQ SAR.')}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="WhatsApp DELTA AQ SAR"
-    className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white flex items-center justify-center shadow-xl transition-colors"
-  >
-    <MessageCircle className="w-7 h-7" />
-  </a>
-);
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen, HandHeart, HelpCircle, MessageCircle, X } from 'lucide-react';
+import { CENTRE_PHONE, whatsappLink } from '../data';
+
+/** Pilihan soalan. Setiap satu buka WhatsApp admin dengan mesej siap ditulis. */
+const TOPICS = [
+  {
+    icon: BookOpen,
+    label: 'Tanya tentang kelas',
+    hint: 'Jadual, guru, daftar kelas',
+    text: 'Assalamualaikum admin DELTA AQ SAR. Saya ingin bertanya tentang kelas:\n',
+  },
+  {
+    icon: HandHeart,
+    label: 'Tanya tentang infak',
+    hint: 'Infak bulanan, tabung, resit',
+    text: 'Assalamualaikum admin DELTA AQ SAR. Saya ingin bertanya tentang infak:\n',
+  },
+  {
+    icon: HelpCircle,
+    label: 'Soalan lain',
+    hint: 'Apa-apa pertanyaan',
+    text: 'Assalamualaikum admin DELTA AQ SAR. ',
+  },
+];
+
+export const WhatsappButton: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Tutup bila tekan Esc atau klik di luar
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [open]);
+
+  return (
+    <div ref={boxRef} className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+      {open && (
+        <div
+          id="whatsapp-admin-menu"
+          role="dialog"
+          aria-label="Hubungi admin melalui WhatsApp"
+          className="w-[min(20rem,calc(100vw-2.5rem))] rounded-2xl bg-white shadow-2xl ring-1 ring-stone-200 overflow-hidden"
+        >
+          <div className="bg-[#075E54] text-white px-4 py-3 flex items-start justify-between gap-3">
+            <div>
+              <p className="font-bold leading-tight">Hubungi admin</p>
+              <p className="text-xs text-white/80 mt-0.5">
+                WhatsApp {CENTRE_PHONE.display}. Kami balas secepat mungkin, insya-Allah.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup"
+              className="p-1 -m-1 rounded hover:bg-white/10"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <ul className="p-2">
+            {TOPICS.map(({ icon: Icon, label, hint, text }) => (
+              <li key={label}>
+                <a
+                  href={whatsappLink(text)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-emerald-50 focus:bg-emerald-50 outline-none"
+                >
+                  <span className="w-10 h-10 shrink-0 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-stone-900">{label}</span>
+                    <span className="block text-xs text-stone-500">{hint}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="whatsapp-admin-menu"
+        aria-label={open ? 'Tutup menu WhatsApp' : 'Tanya admin di WhatsApp'}
+        className="flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white font-bold shadow-xl transition-colors h-14 pl-4 pr-5"
+      >
+        {open ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
+        <span>{open ? 'Tutup' : 'Tanya admin'}</span>
+      </button>
+    </div>
+  );
+};
