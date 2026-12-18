@@ -54,25 +54,55 @@ export const INFAK_MONTHLY_TARGET = INFAK_NEEDS.reduce((sum, n) => sum + n.amoun
 export const INFAK_TIERS = [10, 30, 50, 100];
 
 /**
- * Akaun bank untuk infak. BELUM DIISI.
- * Selagi kosong, laman web akan minta orang hubungi WhatsApp untuk butiran akaun.
- * Isi ketiga-tiga medan di bawah untuk paparkan akaun bank di laman web.
+ * Tabung infak, setiap satu dengan DuitNow QR Bank Islam sendiri (dari Faiz, 18 Dis 2026).
+ * Semua QR atas nama SURAU AR-RAWDHAH. `card` = kad penuh untuk disimpan, `code` = kod QR sahaja untuk paparan.
+ * Untuk tambah tabung baru: letak gambar dalam public/ dan tambah satu baris di sini.
  */
-export const INFAK_BANK = {
-  bankName: '', // contoh: 'Bank Islam'
-  accountName: '', // contoh: 'Pertubuhan DELTA AQ SAR'
-  accountNumber: '', // contoh: '1234 5678 9012'
+export type InfakFund = {
+  id: string;
+  label: string;
+  qrName: string;
+  purpose: string;
+  card: string;
+  code: string;
 };
 
-/**
- * DuitNow QR untuk infak terus. Kandungan QR sama dengan QR bank Surau Ar-Rawdhah di laman lama
- * (penerima: SURAU AR-RAWDHAH), dijana semula supaya jelas. Kosong = bahagian QR tidak dipaparkan.
- */
-export const INFAK_QR = '/qr-infak-surau.png';
-export const INFAK_QR_RECIPIENT = 'SURAU AR-RAWDHAH';
+export const INFAK_FUNDS: InfakFund[] = [
+  {
+    id: 'asatizah',
+    label: 'Gaji guru & staf',
+    qrName: 'Tabung Asatizah Delta Aq SAR',
+    purpose: 'Gaji bulanan asatizah dan staf yang mengajar di DELTA AQ SAR.',
+    card: '/qr-tabung-asatizah.jpg',
+    code: '/qr-tabung-asatizah-kod.png',
+  },
+  {
+    id: 'surau',
+    label: 'Surau Ar-Rawdhah',
+    qrName: 'Surau Ar-Rawdhah, Seksyen 30',
+    purpose: 'Elektrik, bil dan penyelenggaraan surau tempat kelas berjalan.',
+    card: '/qr-surau-ar-rawdhah.jpg',
+    code: '/qr-surau-ar-rawdhah-kod.png',
+  },
+  {
+    id: 'ramadhan',
+    label: 'Ihya Ramadhan',
+    qrName: 'Ihya Ramadhan 1448H',
+    purpose: 'Program dan juadah sepanjang Ramadhan di Surau Ar-Rawdhah.',
+    card: '/qr-ihya-ramadhan.jpg',
+    code: '/qr-ihya-ramadhan-kod.png',
+  },
+  {
+    id: 'delta-ilmu',
+    label: 'Pusat pengajian',
+    qrName: 'Delta Ilmu Aq SAR',
+    purpose: 'Belanja umum pusat pengajian: kelas, bahan dan aktiviti ilmu.',
+    card: '/qr-delta-ilmu.jpg',
+    code: '/qr-delta-ilmu-kod.png',
+  },
+];
 
-export const hasBankDetails = () =>
-  Boolean(INFAK_BANK.bankName && INFAK_BANK.accountName && INFAK_BANK.accountNumber);
+export const INFAK_QR_RECIPIENT = 'SURAU AR-RAWDHAH';
 
 export const formatRM = (n: number) => `RM${n.toLocaleString('en-MY')}`;
 
