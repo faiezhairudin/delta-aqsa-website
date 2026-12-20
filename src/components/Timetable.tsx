@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, MessageCircle, MousePointerClick, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, MessageCircle, MousePointerClick, X } from 'lucide-react';
 import { ClassItem, DAYS, Day, Subject, formatRange, formatTime, whatsappLink } from '../data';
 
 type SubjectMap = Record<string, Subject>;
@@ -10,7 +10,7 @@ type SubjectMap = Record<string, Subject>;
 
 const SLOTS = [
   { id: 'pagi', label: 'Pagi', fromHour: 0 },
-  { id: 'tgh', label: 'Tengah hari', fromHour: 11 },
+  { id: 'tgh', label: 'Tengah hari', short: 'Tgh hari', fromHour: 11 },
   { id: 'petang', label: 'Petang', fromHour: 13 },
   { id: 'malam', label: 'Malam', fromHour: 19 },
 ] as const;
@@ -29,8 +29,7 @@ const shortTime = (t: string) => formatTime(t).replace('.00', '').split(' ')[0];
 const slotRange = (items: ClassItem[]) => {
   const start = items.map((c) => c.start).sort()[0];
   const end = items.map((c) => c.end).sort().at(-1)!;
-  const suffix = formatTime(end).split(' ')[1];
-  return `${shortTime(start)} – ${shortTime(end)} ${suffix}`;
+  return `${shortTime(start)}–${shortTime(end)}`;
 };
 
 const subjectName = (map: SubjectMap, id: string) => map[id]?.name ?? 'Kelas';
@@ -84,72 +83,79 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
           </p>
         </div>
 
-        {/* Grid: hari di kiri, waktu di atas */}
-        <div className="mt-10 rounded-2xl sm:rounded-3xl border border-white/15 overflow-hidden">
-          <table className="w-full table-fixed border-collapse text-left">
+        {/* Grid: hari di kiri, waktu di atas. Semua kotak sama saiz supaya kemas. */}
+        <div className="mt-10 rounded-2xl sm:rounded-3xl border border-white/15 bg-white/[0.04] p-1.5 sm:p-3">
+          <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-2">
             <thead>
-              <tr className="bg-white/10">
-                <th className="w-[4.5rem] sm:w-32 px-2 sm:px-5 py-3 text-[11px] sm:text-sm font-bold uppercase tracking-wider text-gold">
-                  Hari
-                </th>
+              <tr>
+                <th className="w-16 sm:w-36" />
                 {slots.map((s) => (
-                  <th key={s.id} className="px-1 sm:px-4 py-3 text-center sm:text-left border-l border-white/10">
-                    <span className="block text-[11px] sm:text-sm font-bold uppercase tracking-wider text-gold">
-                      {s.label}
+                  <th key={s.id} className="pb-1 sm:pb-2 text-center">
+                    <span className="block text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.15em] text-gold">
+                      {'short' in s ? (
+                        <>
+                          <span className="sm:hidden">{s.short}</span>
+                          <span className="hidden sm:inline">{s.label}</span>
+                        </>
+                      ) : (
+                        s.label
+                      )}
                     </span>
-                    <span className="block text-xs sm:text-lg font-black text-white leading-tight">{slotRange(s.items)}</span>
+                    <span className="mt-0.5 block text-base sm:text-2xl font-black tracking-tight text-white">
+                      {slotRange(s.items)}
+                    </span>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {DAYS.map((day, i) => (
-                <tr key={day} className={`border-t border-white/10 ${i % 2 ? 'bg-white/[0.03]' : 'bg-white/[0.06]'}`}>
-                  <th scope="row" className="px-2 sm:px-5 py-2 text-sm sm:text-lg font-black text-white">
+              {DAYS.map((day) => (
+                <tr key={day}>
+                  <th
+                    scope="row"
+                    className="pl-1.5 sm:pl-4 text-left text-[13px] sm:text-lg font-black tracking-tight text-white"
+                  >
                     {day}
                   </th>
                   {slots.map((s) => {
                     const items = cellItems(day, s.id);
                     if (items.length === 0)
                       return (
-                        <td key={s.id} className="border-l border-white/10 text-center text-white/20">
-                          –
+                        <td key={s.id} className="p-0">
+                          <div className="h-14 sm:h-20 rounded-lg sm:rounded-xl border border-dashed border-white/10" />
                         </td>
                       );
                     const active = sel?.kind === 'cell' && sel.day === day && sel.slot === s.id;
                     const hasTeacher = teacherSel ? items.some((c) => c.teacher === teacherSel) : false;
+                    const lit = active || hasTeacher;
                     const dim = teacherSel && !hasTeacher;
                     const subjectIds = [...new Set(items.map((c) => c.subject))];
                     return (
-                      <td key={s.id} className="border-l border-white/10 p-1 sm:p-2 align-top">
+                      <td key={s.id} className="p-0">
                         <button
                           onClick={() => choose(active ? null : { kind: 'cell', day, slot: s.id })}
                           aria-pressed={active}
                           aria-label={`${day}, ${s.label}: ${items.length} kelas`}
-                          className={`w-full h-full min-h-[3.5rem] rounded-xl p-1.5 sm:p-3 text-left transition-all border-2 ${
-                            active || hasTeacher
-                              ? 'bg-gold border-gold text-brand-dark shadow-lg'
-                              : 'bg-white/[0.07] border-white/10 text-white hover:border-gold'
-                          } ${dim ? 'opacity-30' : ''}`}
+                          className={`group w-full h-14 sm:h-20 rounded-lg sm:rounded-xl flex flex-col items-center justify-center gap-1 sm:gap-1.5 transition-all ${
+                            lit
+                              ? 'bg-gold text-brand-dark shadow-lg shadow-gold/20 scale-[1.03]'
+                              : 'bg-white/[0.09] text-white ring-1 ring-white/15 hover:ring-2 hover:ring-gold'
+                          } ${dim ? 'opacity-50' : ''}`}
                         >
-                          <span className="block text-sm sm:text-base font-black leading-none">
-                            {items.length}
-                            <span className="font-bold text-[11px] sm:text-sm"> kelas</span>
+                          <span className="flex items-baseline gap-1 leading-none">
+                            <span className="text-xl sm:text-3xl font-black tabular-nums">{items.length}</span>
+                            <span className="hidden sm:inline text-xs font-extrabold uppercase tracking-wider opacity-70">
+                              kelas
+                            </span>
                           </span>
-                          {/* Telefon: titik warna. Desktop: nama kelas. */}
-                          <span className="mt-1.5 flex flex-wrap gap-1 sm:hidden">
+                          <span className="flex gap-1">
                             {subjectIds.map((id) => (
-                              <span key={id} className={`w-2.5 h-2.5 rounded-full ${dotClass(subjectMap, id)}`} />
-                            ))}
-                          </span>
-                          <span className="mt-2 hidden sm:block space-y-1">
-                            {subjectIds.map((id) => (
-                              <span key={id} className="flex items-start gap-1.5 text-xs leading-snug">
-                                <span className={`mt-1 w-2 h-2 shrink-0 rounded-full ${dotClass(subjectMap, id)}`} />
-                                <span className={active || hasTeacher ? 'text-brand-dark/80' : 'text-white/75'}>
-                                  {subjectName(subjectMap, id)}
-                                </span>
-                              </span>
+                              <span
+                                key={id}
+                                className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${dotClass(subjectMap, id)} ${
+                                  lit ? 'ring-1 ring-brand-dark/40' : ''
+                                }`}
+                              />
                             ))}
                           </span>
                         </button>
@@ -163,38 +169,39 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
         </div>
 
         {/* Petunjuk warna */}
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5">
           {usedSubjects.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-white/70">
-              <span className={`w-2.5 h-2.5 rounded-full ${dotClass(subjectMap, s.id)}`} />
+            <span key={s.id} className="flex items-center gap-2.5 text-sm font-semibold text-white/85">
+              <span className={`w-3 h-3 shrink-0 rounded-full ${dotClass(subjectMap, s.id)}`} />
               {s.name}
             </span>
           ))}
         </div>
 
         {/* Butiran: kelas dalam kotak dipilih, atau jadual seorang guru */}
-        <div ref={detailRef} className="mt-6 scroll-mt-24">
+        <div ref={detailRef} className="mt-8 scroll-mt-24">
           {sel === null && (
-            <div className="rounded-3xl border border-dashed border-white/20 p-6 flex items-center gap-3 text-white/60">
-              <MousePointerClick className="w-6 h-6 shrink-0 text-gold" />
-              Tekan kotak dalam jadual untuk lihat kelas, atau pilih nama ustaz / ustazah di bawah untuk lihat jadual mereka.
+            <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-5 py-4 flex items-center gap-3 text-sm sm:text-base font-semibold text-white/75">
+              <MousePointerClick className="w-5 h-5 shrink-0 text-gold" />
+              Tekan kotak dalam jadual, atau pilih nama ustaz / ustazah di bawah.
             </div>
           )}
 
           {sel?.kind === 'cell' && (
             <DetailCard
-              title={`${sel.day} · ${SLOTS.find((s) => s.id === sel.slot)!.label}`}
+              eyebrow={SLOTS.find((s) => s.id === sel.slot)!.label}
+              title={sel.day}
               onClose={() => setSel(null)}
             >
               {cellItems(sel.day, sel.slot).map((c, i) => (
                 <ClassRow key={c.id ?? i} cls={c} subjectMap={subjectMap}>
                   <button
                     onClick={() => choose({ kind: 'teacher', name: c.teacher }, sel)}
-                    className="text-lg font-black text-white underline decoration-gold decoration-2 underline-offset-4 hover:text-gold text-left"
+                    className="group inline-flex items-center gap-1 text-base sm:text-lg font-black text-white hover:text-gold text-left"
                   >
                     {c.teacher}
+                    <ChevronRight className="w-4 h-4 text-gold transition-transform group-hover:translate-x-0.5" />
                   </button>
-                  <p className="text-sm text-white/70">{subjectName(subjectMap, c.subject)}</p>
                 </ClassRow>
               ))}
             </DetailCard>
@@ -202,7 +209,8 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
 
           {sel?.kind === 'teacher' && (
             <DetailCard
-              title={`Jadual ${sel.name}`}
+              eyebrow="Jadual guru"
+              title={sel.name}
               onClose={() => setSel(null)}
               onBack={backTo ? () => choose(backTo) : undefined}
             >
@@ -212,8 +220,7 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
                   .sort((a, b) => a.start.localeCompare(b.start)),
               ).map((c, i) => (
                 <ClassRow key={c.id ?? i} cls={c} subjectMap={subjectMap}>
-                  <p className="text-lg font-black text-white">{c.day}</p>
-                  <p className="text-sm text-white/70">{subjectName(subjectMap, c.subject)}</p>
+                  <p className="text-base sm:text-lg font-black text-white">{c.day}</p>
                 </ClassRow>
               ))}
             </DetailCard>
@@ -221,9 +228,9 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
         </div>
 
         {/* Senarai ustaz / ustazah */}
-        <div className="mt-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-gold">Lihat jadual ustaz / ustazah</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-10">
+          <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-gold">Lihat jadual ustaz / ustazah</p>
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
             {teachers.map((t) => {
               const active = teacherSel === t;
               return (
@@ -231,8 +238,10 @@ export const Timetable: React.FC<{ subjects: Subject[]; classes: ClassItem[] }> 
                   key={t}
                   onClick={() => choose(active ? null : { kind: 'teacher', name: t })}
                   aria-pressed={active}
-                  className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                    active ? 'bg-gold border-gold text-brand-dark' : 'border-white/20 text-white hover:border-gold'
+                  className={`rounded-xl px-3 py-3 text-sm font-extrabold text-center transition-colors ${
+                    active
+                      ? 'bg-gold text-brand-dark'
+                      : 'bg-white/[0.07] text-white ring-1 ring-white/15 hover:ring-gold'
                   }`}
                 >
                   {t}
@@ -268,26 +277,30 @@ const registerText =
   'Assalamualaikum DELTA AQ SAR. Saya nak tanya kelas baru yang dibuka untuk pendaftaran.\nNama:\nUmur pelajar:\nKelas yang diminati:';
 
 const DetailCard: React.FC<{
+  eyebrow: string;
   title: string;
   onClose: () => void;
   onBack?: () => void;
   children: React.ReactNode;
-}> = ({ title, onClose, onBack, children }) => (
-  <div className="rounded-3xl border border-gold/50 bg-white/[0.06] p-5 sm:p-7">
-    <div className="flex items-center justify-between gap-3">
+}> = ({ eyebrow, title, onClose, onBack, children }) => (
+  <div className="rounded-2xl sm:rounded-3xl bg-white/[0.06] ring-1 ring-gold/60 overflow-hidden">
+    <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10">
       <div className="flex items-center gap-2 min-w-0">
         {onBack && (
-          <button onClick={onBack} aria-label="Kembali" className="rounded-full p-1.5 text-gold hover:bg-white/10">
+          <button onClick={onBack} aria-label="Kembali" className="-ml-1.5 rounded-full p-1.5 text-gold hover:bg-white/10">
             <ArrowLeft className="w-5 h-5" />
           </button>
         )}
-        <h3 className="text-xl sm:text-2xl font-black text-gold truncate">{title}</h3>
+        <div className="min-w-0">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-gold">{eyebrow}</p>
+          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">{title}</h3>
+        </div>
       </div>
-      <button onClick={onClose} aria-label="Tutup" className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white">
+      <button onClick={onClose} aria-label="Tutup" className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white">
         <X className="w-5 h-5" />
       </button>
     </div>
-    <div className="mt-4 grid sm:grid-cols-2 gap-3">{children}</div>
+    <ul className="divide-y divide-white/10">{children}</ul>
   </div>
 );
 
@@ -296,11 +309,12 @@ const ClassRow: React.FC<{ cls: ClassItem; subjectMap: SubjectMap; children: Rea
   subjectMap,
   children,
 }) => (
-  <div className="flex gap-3 rounded-2xl bg-white/[0.06] border border-white/10 p-4">
-    <span className={`mt-1.5 w-3 h-3 shrink-0 rounded-full ${dotClass(subjectMap, cls.subject)}`} />
-    <div className="min-w-0">
+  <li className="flex items-center gap-3 sm:gap-4 px-5 sm:px-7 py-3.5">
+    <span className={`w-3 h-3 shrink-0 rounded-full ${dotClass(subjectMap, cls.subject)}`} />
+    <div className="min-w-0 flex-1">
       {children}
-      <p className="mt-1 text-sm font-bold text-gold">{formatRange(cls)}</p>
+      <p className="text-sm font-semibold text-white/70 truncate">{subjectName(subjectMap, cls.subject)}</p>
     </div>
-  </div>
+    <p className="shrink-0 text-right text-sm sm:text-base font-extrabold text-gold tabular-nums">{formatRange(cls)}</p>
+  </li>
 );
