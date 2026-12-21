@@ -32,7 +32,7 @@ type PermissionCapable = { requestPermission?: () => Promise<'granted' | 'denied
 const FACING_TOLERANCE = 5; // darjah: dianggap sudah menghadap kiblat
 
 /** Beza sudut terkecil -180..180. */
-const angleDiff = (a: number, b: number) => ((a - b + 540) % 360) - 180;
+const angleDiff = (a: number, b: number) => ((((a - b) % 360) + 540) % 360) - 180;
 
 /**
  * Kompas kiblat. Di telefon, guna penderia kompas (iPhone perlu izin bila tekan butang).
@@ -56,8 +56,9 @@ export const Kiblat: React.FC = () => {
     const screenAngle = () => (typeof screen !== 'undefined' && screen.orientation ? screen.orientation.angle : 0);
     const apply = (h: number) => {
       const prev = smooth.current;
-      // Lancarkan sedikit supaya jarum tak bergegar.
-      const next = prev === null ? h : (prev + angleDiff(h, prev) * 0.25 + 360) % 360;
+      // Lancarkan sedikit supaya jarum tak bergegar. Nilai tidak dibalut ke 0-360 supaya
+      // animasi dail ambil jalan terpendek bila melintasi Utara (359° -> 1°).
+      const next = prev === null ? h : prev + angleDiff(h, prev) * 0.25;
       smooth.current = next;
       setHeading(next);
     };
@@ -87,6 +88,9 @@ export const Kiblat: React.FC = () => {
   }, [status]);
 
   const facing = heading !== null && Math.abs(angleDiff(qibla, heading)) <= FACING_TOLERANCE;
+  const qiblaDirection = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'][
+    Math.round(qibla / 45) % 8
+  ];
   useEffect(() => {
     if (facing && !buzzed.current) {
       buzzed.current = true;
@@ -155,8 +159,8 @@ export const Kiblat: React.FC = () => {
             <p className="text-white/75">Izin kompas ditolak. Buka semula laman ini dan tekan "Benarkan" bila ditanya.</p>
           ) : status === 'none' ? (
             <p className="text-white/75">
-              Peranti ini tiada kompas. Gunakan darjah di atas: halakan {Math.round(qibla)}° dari Utara (arah barat laut, lebih
-              ke barat).
+              Peranti ini tiada kompas. Gunakan darjah di atas: halakan {Math.round(qibla)}° dari Utara (lebih kurang arah{' '}
+              {qiblaDirection.toLowerCase()}).
             </p>
           ) : (
             <p className="text-white/70">Di telefon, tekan butang di bawah dan pegang telefon mendatar.</p>
