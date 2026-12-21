@@ -75,9 +75,16 @@ export async function POST(request: Request) {
         .set({ vertical: body.vertical ? 1 : 0 })
         .where(eq(broadcasts.id, id));
       break;
-    case 'delete':
-      await db.delete(broadcasts).where(eq(broadcasts.id, id));
+    case 'delete': {
+      const [row] = await db.select().from(broadcasts).where(eq(broadcasts.id, id)).limit(1);
+      if (row?.fbId) {
+        // Siaran yang diambil automatik: sembunyikan sahaja, supaya tidak diambil semula dari Facebook.
+        await db.update(broadcasts).set({ hidden: 1, live: 0, endedAt: row.endedAt ?? now }).where(eq(broadcasts.id, id));
+      } else {
+        await db.delete(broadcasts).where(eq(broadcasts.id, id));
+      }
       break;
+    }
     case 'sync':
       await syncFromFacebook(true);
       break;

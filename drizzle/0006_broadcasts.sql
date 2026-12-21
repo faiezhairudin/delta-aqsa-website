@@ -7,6 +7,7 @@ CREATE TABLE `broadcasts` (
 	`started_at` text NOT NULL,
 	`ended_at` text,
 	`fb_id` text,
+	`hidden` integer DEFAULT 0 NOT NULL,
 	`created_at` text NOT NULL
 );
 --> statement-breakpoint

@@ -109,5 +109,7 @@ export const broadcasts = sqliteTable('broadcasts', {
   endedAt: text('ended_at'),
   /** ID video Facebook bila diambil automatik melalui Graph API. */
   fbId: text('fb_id').unique(),
+  /** 1 = dipadam admin. Siaran automatik disimpan tersembunyi supaya tidak diambil semula dari Facebook. */
+  hidden: integer('hidden').notNull().default(0),
   createdAt: text('created_at').notNull(),
 });

@@ -11,6 +11,8 @@ export interface SiaranData {
   fromDb: boolean;
   /** true bila rahsia FB_PAGE_TOKEN ada, jadi siaran diambil automatik dari Facebook. */
   autoFb: boolean;
+  /** true bila pangkalan data gagal dibaca (bukan sekadar tiada siaran). */
+  failed?: boolean;
 }
 
 const toItem = (r: typeof broadcasts.$inferSelect): Broadcast => ({
@@ -30,11 +32,16 @@ export async function loadSiaran(limit = 20): Promise<SiaranData> {
   if (!db) return { items: [], fromDb: false, autoFb };
   try {
     await syncFromFacebook();
-    const rows = await db.select().from(broadcasts).orderBy(desc(broadcasts.startedAt), desc(broadcasts.id)).limit(limit);
+    const rows = await db
+      .select()
+      .from(broadcasts)
+      .where(eq(broadcasts.hidden, 0))
+      .orderBy(desc(broadcasts.startedAt), desc(broadcasts.id))
+      .limit(limit);
     return { items: rows.map(toItem), fromDb: true, autoFb };
   } catch (error) {
     console.error('Gagal baca siaran', error);
-    return { items: [], fromDb: false, autoFb };
+    return { items: [], fromDb: false, autoFb, failed: true };
   }
 }
 
@@ -97,7 +104,7 @@ export async function syncFromFacebook(force = false) {
           fbId,
           createdAt: now,
         });
-      } else if (existing.live === 1 && !live) {
+      } else if (existing.hidden !== 1 && existing.live === 1 && !live) {
         await db.update(broadcasts).set({ live: 0, endedAt: new Date().toISOString(), url }).where(eq(broadcasts.id, existing.id));
       }
     }
