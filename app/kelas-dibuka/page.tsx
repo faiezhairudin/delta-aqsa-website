@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { KelasDibukaView } from "../../src/views";
-import { loadKelasDibuka } from "../../src/server/kelasDibuka";
+import { loadKelasDibukaCached } from "../../src/server/kelasDibuka";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default async function KelasDibukaPage() {
-  const { items } = await loadKelasDibuka(true);
+  const { items } = await loadKelasDibukaCached();
   return <KelasDibukaView items={items} />;
 }

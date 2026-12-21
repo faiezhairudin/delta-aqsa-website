@@ -31,10 +31,11 @@ const CardLabel: React.FC<{ icon: React.ReactNode; children: React.ReactNode }> 
 const Portrait: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`relative overflow-hidden rounded-[2rem] border border-white/15 bg-brand ${className}`}>
     <img
-      src="/pusat-pengajian/bangunan-delta-ilmu.jpg"
+      src="/pusat-pengajian/bangunan-delta-ilmu.webp"
       alt="Bangunan pusat pengajian DELTA ILMU AQ-SAR"
       width={1080}
       height={810}
+      decoding="async"
       className="absolute inset-0 w-full h-full object-cover object-left opacity-45"
     />
     <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,46,32,0.2)_0%,rgba(6,46,32,0.75)_60%,rgba(6,46,32,0.9)_100%)]" aria-hidden />
@@ -44,15 +45,16 @@ const Portrait: React.FC<{ className?: string }> = ({ className = '' }) => (
       alt={`Potret ${PENGERUSI.name}`}
       width={780}
       height={1067}
+      fetchPriority="high"
       className="absolute bottom-0 right-0 h-[94%] w-auto max-w-[62%] object-contain object-right-bottom drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
     />
     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-dark/90 to-transparent" aria-hidden />
     <div className="absolute left-4 bottom-4 sm:left-6 sm:bottom-6 flex items-center gap-3">
       <img
-        src="/pusat-pengajian/logo-surau-ar-rawdhah.jpg"
+        src="/pusat-pengajian/logo-surau-ar-rawdhah-kecil.webp"
         alt="Logo Surau Ar-Rawdhah"
-        width={1280}
-        height={904}
+        width={160}
+        height={113}
         className="w-14 sm:w-16 h-auto rounded-xl bg-white p-1 shrink-0"
       />
       <div>

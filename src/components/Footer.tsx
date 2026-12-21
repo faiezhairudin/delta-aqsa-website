@@ -6,7 +6,7 @@ export const Footer: React.FC = () => (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-3 gap-10">
       <div>
         <div className="inline-block rounded-2xl bg-white p-2">
-          <img src="/delta-aq-sar-logo.jpeg" alt="Logo DELTA AQ SAR" className="w-28 h-auto" />
+          <img src="/delta-aq-sar-logo-kecil.webp" alt="Logo DELTA AQ SAR" className="w-28 h-auto" />
         </div>
         <p className="mt-4 text-sm">Pusat Pengajian Al-Quran. Membina jiwa berpandukan wahyu.</p>
       </div>

@@ -39,7 +39,7 @@ export const AdminDashboard: React.FC<{
     <div className="min-h-screen bg-cream text-stone-900">
       <header className="bg-brand text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-3">
-          <img src="/delta-aq-sar-logo.jpeg" alt="" className="w-10 h-10 rounded-full bg-white object-contain" />
+          <img src="/delta-aq-sar-logo-kecil.webp" alt="" className="w-10 h-10 rounded-full bg-white object-contain" />
           <div>
             <p className="font-black text-lg leading-tight">Dashboard Admin</p>
             <p className="text-sm text-white/70">Salam, {userName}</p>

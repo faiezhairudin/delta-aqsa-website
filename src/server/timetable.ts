@@ -1,4 +1,5 @@
 import { asc } from 'drizzle-orm';
+import { cached } from './publicCache';
 import { getDb } from '../../db';
 import { classes, subjects } from '../../db/schema';
 import { CLASSES, ClassItem, DAYS, Day, DEFAULT_SUBJECTS, Subject } from '../data';
@@ -33,3 +34,6 @@ export async function loadTimetable(): Promise<TimetableData> {
     return fallback();
   }
 }
+
+/** Untuk halaman awam: jadual melalui cache (lihat publicCache.ts). */
+export const loadTimetableCached = () => cached('jadual', loadTimetable, (d) => d.fromDb);

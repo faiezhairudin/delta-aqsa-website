@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="min-h-screen bg-cream flex items-center justify-center p-6">
     <div className="max-w-md w-full rounded-3xl bg-white border border-stone-200 p-8 text-center shadow-sm">
-      <img src="/delta-aq-sar-logo.jpeg" alt="" className="w-16 h-16 mx-auto object-contain" />
+      <img src="/delta-aq-sar-logo-kecil.webp" alt="" className="w-16 h-16 mx-auto object-contain" />
       <h1 className="mt-4 text-2xl font-black text-brand">Dashboard Admin</h1>
       {children}
     </div>

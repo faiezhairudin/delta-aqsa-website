@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { SurauView } from "../../src/views";
 import { loadSiaran } from "../../src/server/siaran";
-import { loadTimetable } from "../../src/server/timetable";
-import { loadPublicAnnouncements } from "../../src/server/kariah";
+import { loadTimetableCached } from "../../src/server/timetable";
+import { loadPublicAnnouncementsCached } from "../../src/server/kariah";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 export default async function SurauPage() {
   const [siaran, { subjects, classes }, announcements] = await Promise.all([
     loadSiaran(1),
-    loadTimetable(),
-    loadPublicAnnouncements(2),
+    loadTimetableCached(),
+    loadPublicAnnouncementsCached(2),
   ]);
   return (
     <SurauView
