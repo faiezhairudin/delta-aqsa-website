@@ -94,11 +94,14 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
       setData(saved);
       return;
     }
-    fetch('/api/waktu-solat')
+    // Gunakan URL berasingan supaya pelayar tidak guna respons cache daripada zon lama.
+    fetch(`/api/waktu-solat?zone=${SOLAT_ZONE}`)
       .then((r) => (r.ok ? (r.json() as Promise<SolatResponse>) : Promise.reject(r.status)))
       .then((d) => {
         if (cancelled) return;
-        if (!Array.isArray(d.days) || !d.days.some((day) => day.date === todayKey)) throw new Error('tarikh lama');
+        if (d.zone !== SOLAT_ZONE || !Array.isArray(d.days) || !d.days.some((day) => day.date === todayKey)) {
+          throw new Error('zon atau tarikh tidak sepadan');
+        }
         setData(d);
         if (d.source !== 'anggaran') saveForToday(d);
       })
