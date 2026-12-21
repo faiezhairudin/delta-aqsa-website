@@ -1,13 +1,13 @@
 import React from 'react';
-import { CalendarDays, Home, Sparkles, Trophy, UserPlus } from 'lucide-react';
+import { CalendarDays, Clock, Home, Sparkles, UserPlus } from 'lucide-react';
 import type { PageId } from '../site';
 
 const TABS: { id: PageId; href: string; label: string; icon: React.ElementType }[] = [
   { id: 'utama', href: '/', label: 'Utama', icon: Home },
+  { id: 'waktu-solat', href: '/waktu-solat', label: 'Waktu Solat', icon: Clock },
   { id: 'jadual', href: '/jadual', label: 'Jadual', icon: CalendarDays },
   { id: 'kelas-dibuka', href: '/kelas-dibuka', label: 'Kelas Dibuka', icon: Sparkles },
   { id: 'daftar', href: '/daftar', label: 'Daftar', icon: UserPlus },
-  { id: 'juara', href: '/juara', label: 'Juara', icon: Trophy },
 ];
 
 /** Tab terapung di bawah skrin telefon. Desktop guna menu di atas. */
