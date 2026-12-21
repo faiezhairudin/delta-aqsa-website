@@ -4,6 +4,7 @@ import { alertNow, isOn as peringatanOn } from '../peringatan';
 import { ArrowRight, CalendarHeart, Clock, Compass, Moon } from 'lucide-react';
 import {
   PRAYERS,
+  SOLAT_ZONE,
   SOLAT_ZONE_LABEL,
   addDays,
   atMyTime,
@@ -48,7 +49,7 @@ function currentPrayer(day: SolatDay, now: Date): PrayerKey | null {
 }
 
 /**
- * Waktu solat hari ini (zon JAKIM SGR01) dengan kiraan ke waktu seterusnya,
+ * Waktu solat hari ini (zon JAKIM SGR03, Klang) dengan kiraan ke waktu seterusnya,
  * dan kiraan hari ke Ramadan serta tarikh-tarikh penting. Dikira di pelayar supaya sentiasa terkini.
  */
 const SAVED_KEY = 'waktu-solat';
@@ -56,7 +57,7 @@ const SAVED_KEY = 'waktu-solat';
 function readSaved(todayKey: string): SolatResponse | null {
   try {
     const d = JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null') as SolatResponse | null;
-    return d && Array.isArray(d.days) && d.days[0]?.date === todayKey ? d : null;
+    return d && d.zone === SOLAT_ZONE && Array.isArray(d.days) && d.days[0]?.date === todayKey ? d : null;
   } catch {
     return null;
   }
@@ -103,7 +104,7 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
       })
       .catch(() => {
         if (cancelled) return;
-        setData({ zone: 'SGR01', source: 'anggaran', days: [0, 1, 2].map((i) => computeSolatDay(addDays(todayKey, i))) });
+        setData({ zone: SOLAT_ZONE, source: 'anggaran', days: [0, 1, 2].map((i) => computeSolatDay(addDays(todayKey, i))) });
       });
     return () => {
       cancelled = true;
@@ -145,7 +146,7 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
       {asPage && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6">
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight">Waktu Solat</h1>
-          <p className="mt-2 text-white/70">Shah Alam & Petaling, serta kiraan hari ke Ramadan dan tarikh penting.</p>
+          <p className="mt-2 text-white/70">Zon Klang & Kuala Langat (JAKIM SGR03), serta kiraan hari ke Ramadan dan tarikh penting.</p>
         </div>
       )}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-5 gap-5 lg:items-start">

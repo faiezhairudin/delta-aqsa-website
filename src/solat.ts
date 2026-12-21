@@ -1,11 +1,11 @@
 // =====================================================================
-// Waktu solat (zon JAKIM SGR01: Shah Alam, Petaling, Gombak dll.) dan kiraan hari
+// Waktu solat (zon JAKIM SGR03: Klang & Kuala Langat, ditetapkan oleh Faiz Dis 2026) dan kiraan hari
 // ke tarikh-tarikh penting Islam. Dikongsi oleh pelayan (/api/waktu-solat) dan pelayar.
 // =====================================================================
 
-/** Zon JAKIM untuk Shah Alam. */
-export const SOLAT_ZONE = 'SGR01';
-export const SOLAT_ZONE_LABEL = 'Shah Alam & Petaling (SGR01)';
+/** Zon JAKIM yang diikut surau (Seksyen 30 terletak dalam daerah Klang). */
+export const SOLAT_ZONE = 'SGR03';
+export const SOLAT_ZONE_LABEL = 'Klang & Kuala Langat (SGR03)';
 
 /** Koordinat Surau Ar-Rawdhah, Seksyen 30 Shah Alam (untuk kiraan anggaran jika sumber JAKIM gagal). */
 const LAT = 3.0;

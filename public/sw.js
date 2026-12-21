@@ -43,7 +43,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     currentPrayer().then((p) =>
       self.registration.showNotification(p ? `Dah masuk waktu ${p.label}` : 'Dah masuk waktu solat', {
-        body: p ? `${formatTime(p.time)} · Shah Alam. Jom solat, semoga diterima.` : 'Shah Alam. Jom solat, semoga diterima.',
+        body: p ? `${formatTime(p.time)} · zon Klang. Jom solat, semoga diterima.` : 'Zon Klang. Jom solat, semoga diterima.',
         icon: '/icon-192.png',
         badge: '/favicon-96.png',
         tag: 'waktu-solat',
