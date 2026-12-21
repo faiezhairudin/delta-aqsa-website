@@ -104,15 +104,26 @@ async function vapidAuth(vapid: Vapid, endpoint: string) {
   return `vapid t=${unsigned}.${b64url(sig)}, k=${vapid.publicKey}`;
 }
 
-/** Hantar satu push tanpa isi. Pulangkan false jika langganan sudah mati (perlu dibuang). */
-async function sendEmptyPush(vapid: Vapid, endpoint: string): Promise<boolean> {
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { Authorization: await vapidAuth(vapid, endpoint), TTL: '900', Urgency: 'high', 'Content-Length': '0' },
-  });
-  if (res.status === 404 || res.status === 410) return false;
-  if (!res.ok) console.warn('Push gagal', res.status, new URL(endpoint).hostname);
-  return true;
+type PushOutcome = 'ok' | 'mati' | 'cuba-lagi' | 'gagal';
+
+/**
+ * Hantar satu push tanpa isi.
+ * mati = langganan sudah tiada (buang); cuba-lagi = ralat sementara (rangkaian, 429, 5xx); gagal = ralat lain.
+ */
+async function sendEmptyPush(vapid: Vapid, endpoint: string): Promise<PushOutcome> {
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: await vapidAuth(vapid, endpoint), TTL: '900', Urgency: 'high', 'Content-Length': '0' },
+    });
+  } catch {
+    return 'cuba-lagi';
+  }
+  if (res.ok) return 'ok';
+  if (res.status === 404 || res.status === 410) return 'mati';
+  console.warn('Push gagal', res.status, new URL(endpoint).hostname);
+  return res.status === 429 || res.status >= 500 ? 'cuba-lagi' : 'gagal';
 }
 
 /** Peringatan dihantar jika waktu masuk dalam tempoh ini (supaya push lewat tidak dihantar berjam kemudian). */
@@ -147,43 +158,69 @@ export async function sendDuePrayer(now = new Date()): Promise<SendResult> {
   await db.delete(settings).where(and(like(settings.key, 'push:%'), lt(settings.key, `push:${todayKey}`)));
 
   const progressKey = `push:${todayKey}:${due.key}`;
+  const retryKey = `push:${todayKey}:${due.key}:ulang`;
   const [progress] = await db.select().from(settings).where(eq(settings.key, progressKey));
-  if (progress?.value === 'done') return { ...none, prayer: due.key };
-  const lastId = progress ? Number(progress.value) || 0 : 0;
 
-  const subs = await db
-    .select()
-    .from(pushSubscriptions)
-    .where(gt(pushSubscriptions.id, lastId))
-    .orderBy(asc(pushSubscriptions.id))
-    .limit(BATCH + 1);
-  const batch = subs.slice(0, BATCH);
-  const remaining = subs.length > BATCH;
-
-  // Tanda kemajuan dahulu, supaya panggilan serentak tidak menghantar dua kali.
-  const nextValue = remaining ? String(batch[batch.length - 1].id) : 'done';
-  if (progress) {
-    const updated = await db
-      .update(settings)
-      .set({ value: nextValue })
-      .where(and(eq(settings.key, progressKey), eq(settings.value, progress.value)))
-      .returning();
-    if (updated.length === 0) return { ...none, prayer: due.key, remaining: true };
+  let batch: { id: number; endpoint: string }[];
+  let remaining = false;
+  if (progress?.value === 'done') {
+    // Semua sudah dihantar sekali; cuba semula yang gagal sementara (selagi dalam tempoh 20 minit).
+    const [claimed] = await db.delete(settings).where(eq(settings.key, retryKey)).returning();
+    const ids = claimed ? (JSON.parse(claimed.value) as number[]).slice(0, 500) : [];
+    if (ids.length === 0) return { ...none, prayer: due.key };
+    const retryIds = ids.slice(0, BATCH);
+    if (ids.length > BATCH) await saveRetry(db, retryKey, ids.slice(BATCH));
+    batch = await db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.id, retryIds));
+    remaining = ids.length > BATCH;
   } else {
-    const inserted = await db.insert(settings).values({ key: progressKey, value: nextValue }).onConflictDoNothing().returning();
-    if (inserted.length === 0) return { ...none, prayer: due.key, remaining: true };
+    const lastId = progress ? Number(progress.value) || 0 : 0;
+    const subs = await db
+      .select()
+      .from(pushSubscriptions)
+      .where(gt(pushSubscriptions.id, lastId))
+      .orderBy(asc(pushSubscriptions.id))
+      .limit(BATCH + 1);
+    batch = subs.slice(0, BATCH);
+    remaining = subs.length > BATCH;
+
+    // Tuntut kumpulan ini dahulu, supaya panggilan serentak tidak menghantar dua kali.
+    const nextValue = remaining ? String(batch[batch.length - 1].id) : 'done';
+    if (progress) {
+      const updated = await db
+        .update(settings)
+        .set({ value: nextValue })
+        .where(and(eq(settings.key, progressKey), eq(settings.value, progress.value)))
+        .returning();
+      if (updated.length === 0) return { ...none, prayer: due.key, remaining: true };
+    } else {
+      const inserted = await db.insert(settings).values({ key: progressKey, value: nextValue }).onConflictDoNothing().returning();
+      if (inserted.length === 0) return { ...none, prayer: due.key, remaining: true };
+    }
   }
 
   const vapid = await getVapid(db);
   const results = await Promise.all(
-    batch.map((s) =>
-      sendEmptyPush(vapid, s.endpoint)
-        .then((alive) => ({ id: s.id, alive }))
-        .catch(() => ({ id: s.id, alive: true })),
-    ),
+    batch.map((s) => sendEmptyPush(vapid, s.endpoint).then((outcome) => ({ id: s.id, outcome }))),
   );
-  const dead = results.filter((r) => !r.alive).map((r) => r.id);
+  const dead = results.filter((r) => r.outcome === 'mati').map((r) => r.id);
   if (dead.length > 0) await db.delete(pushSubscriptions).where(inArray(pushSubscriptions.id, dead));
+  const retry = results.filter((r) => r.outcome === 'cuba-lagi').map((r) => r.id);
+  if (retry.length > 0) await saveRetry(db, retryKey, retry);
 
-  return { prayer: due.key, sent: batch.length - dead.length, removed: dead.length, remaining };
+  return {
+    prayer: due.key,
+    sent: results.filter((r) => r.outcome === 'ok').length,
+    removed: dead.length,
+    remaining: remaining || retry.length > 0,
+  };
+}
+
+/** Tambah id ke senarai cuba semula. */
+async function saveRetry(db: Db, key: string, ids: number[]) {
+  const [row] = await db.select().from(settings).where(eq(settings.key, key));
+  const merged = [...new Set([...(row ? (JSON.parse(row.value) as number[]) : []), ...ids])];
+  await db
+    .insert(settings)
+    .values({ key, value: JSON.stringify(merged) })
+    .onConflictDoUpdate({ target: settings.key, set: { value: JSON.stringify(merged) } });
 }

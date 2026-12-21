@@ -83,6 +83,26 @@ export async function enable(): Promise<'penuh' | 'laman-sahaja' | 'ditolak'> {
   }
 }
 
+/**
+ * Keadaan sebenar langganan push bila laman dibuka semula. Jika ada, hantar semula ke pelayan
+ * (supaya pelayan tidak terlepas) dan pulangkan true.
+ */
+export async function hasActiveSubscription(): Promise<boolean> {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    if (!sub) return false;
+    const saved = await fetch('/api/push', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub.endpoint }),
+    });
+    return saved.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function disable() {
   setFlag(false);
   try {

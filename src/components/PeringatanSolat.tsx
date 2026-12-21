@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, Share, Volume2, X } from 'lucide-react';
-import { disable, enable, isOn, playChime, support } from '../peringatan';
+import { disable, enable, hasActiveSubscription, isOn, playChime, support } from '../peringatan';
 import type { PeringatanSupport } from '../peringatan';
 
 type State = 'memuat' | 'mati' | 'hidup' | 'laman-sahaja' | 'ditolak';
@@ -15,7 +15,16 @@ export const PeringatanSolat: React.FC = () => {
   useEffect(() => {
     const s = support();
     setSup(s);
-    setState(isOn() ? 'hidup' : 'Notification' in window && Notification.permission === 'denied' ? 'ditolak' : 'mati');
+    if (!isOn()) {
+      setState('Notification' in window && Notification.permission === 'denied' ? 'ditolak' : 'mati');
+      return;
+    }
+    // Peringatan pernah dihidupkan: semak sama ada push benar-benar aktif.
+    let cancelled = false;
+    void hasActiveSubscription().then((ok) => !cancelled && setState(ok ? 'hidup' : 'laman-sahaja'));
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (sup === null || state === 'memuat') return null;
@@ -65,7 +74,10 @@ export const PeringatanSolat: React.FC = () => {
           </button>
           {state === 'laman-sahaja' && (
             <p className="w-full text-xs text-white/55">
-              Buat masa ini peringatan hanya berbunyi bila laman ini sedang dibuka.
+              Buat masa ini peringatan hanya berbunyi bila laman ini sedang dibuka.{' '}
+              <button type="button" onClick={turnOn} disabled={busy} className="font-bold text-gold underline">
+                Cuba lagi
+              </button>
             </p>
           )}
         </div>
