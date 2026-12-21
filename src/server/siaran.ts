@@ -79,6 +79,7 @@ export async function syncFromFacebook(force = false) {
     const fields = 'id,status,title,creation_time,permalink_url,video{id,permalink_url}';
     const res = await fetch(`${GRAPH}/${encodeURIComponent(page)}/live_videos?fields=${fields}&limit=3`, {
       headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) {
       console.error('Graph API live_videos gagal', res.status, await res.text().catch(() => ''));
@@ -133,12 +134,14 @@ const metaUrl = (html: string) => {
  * (…/videos/ID), kerana pemain video Facebook tunjuk "Video unavailable" untuk pautan kongsi.
  * Jika gagal, pulangkan pautan asal.
  */
-export async function expandFbLink(url: string): Promise<string> {
+export async function expandFbLink(url: string, timeoutMs = 4000): Promise<string> {
   if (!isFbShortLink(url)) return url;
   let current = url;
+  // Had masa keseluruhan (termasuk baca isi halaman), supaya Facebook yang lambat tidak melambatkan /surau.
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     for (let hop = 0; hop < 5; hop++) {
-      const res = await fetch(current, { redirect: 'manual', headers: { 'user-agent': FB_UA, 'accept-language': 'en' } });
+      const res = await fetch(current, { redirect: 'manual', signal, headers: { 'user-agent': FB_UA, 'accept-language': 'en' } });
       const location = res.headers.get('location');
       if (location) {
         const target = new URL(location, current);
@@ -165,7 +168,7 @@ export async function expandFbLink(url: string): Promise<string> {
   return url;
 }
 
-/** Siaran lama yang masih guna pautan kongsi pendek: cuba tukar sekali lagi (paling kerap setiap 5 minit). */
+/** Siaran terbaru yang masih guna pautan kongsi pendek: cuba tukar sekali lagi (paling kerap setiap 5 minit, had 2.5 saat). */
 let lastFix = 0;
 async function fixShortLinks(db: NonNullable<ReturnType<typeof getDb>>) {
   if (Date.now() - lastFix < 5 * 60 * 1000) return;
@@ -175,10 +178,10 @@ async function fixShortLinks(db: NonNullable<ReturnType<typeof getDb>>) {
     .from(broadcasts)
     .where(eq(broadcasts.hidden, 0))
     .orderBy(desc(broadcasts.startedAt))
-    .limit(3);
+    .limit(1);
   for (const r of rows) {
     if (!isFbShortLink(r.url)) continue;
-    const full = await expandFbLink(r.url);
+    const full = await expandFbLink(r.url, 2500);
     if (full !== r.url) await db.update(broadcasts).set({ url: full }).where(eq(broadcasts.id, r.id));
   }
 }
