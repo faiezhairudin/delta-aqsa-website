@@ -166,7 +166,7 @@ export async function alertNow(label: string, time: string) {
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     await reg?.showNotification(`Dah masuk waktu ${label}`, {
-      body: `${time} · Shah Alam. Jom solat, semoga diterima.`,
+      body: `${time} · zon Klang. Jom solat, semoga diterima.`,
       icon: '/icon-192.png',
       badge: '/favicon-96.png',
       tag: 'waktu-solat',

@@ -143,7 +143,7 @@ async function writeEdge(today: string, body: SolatResponse) {
   }
 }
 
-/** Waktu solat zon SGR01 untuk hari ini dan dua hari berikutnya (JAKIM, disimpan sementara). */
+/** Waktu solat zon SGR03 (Klang) untuk hari ini dan dua hari berikutnya (JAKIM, disimpan sementara). */
 export async function getWaktuSolat(): Promise<SolatResponse> {
   const today = myDateKey();
   if (!cache || cache.key !== today || Date.now() - cache.at > CACHE_MS) {
