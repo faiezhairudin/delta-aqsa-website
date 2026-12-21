@@ -43,6 +43,13 @@
       "when": 1797817951281,
       "tag": "0005_open_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797870570932,
+      "tag": "0006_broadcasts",
+      "breakpoints": true
     }
   ]
 }

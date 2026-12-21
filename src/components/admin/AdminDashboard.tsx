@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarDays, DoorOpen, ExternalLink, Images, LogOut, Megaphone, Trophy, Users } from 'lucide-react';
+import { CalendarDays, DoorOpen, ExternalLink, Images, LogOut, Megaphone, Radio, Trophy, Users } from 'lucide-react';
 import type { ClassItem, Subject } from '../../data';
 import { KariahData, KariahPanel } from './KariahPanel';
 import { JuaraPanel } from './JuaraPanel';
@@ -10,10 +10,13 @@ import { GaleriPanel } from './GaleriPanel';
 import type { GaleriData } from '../../server/galeri';
 import { KelasDibukaPanel } from './KelasDibukaPanel';
 import type { KelasDibukaData } from '../../server/kelasDibuka';
+import { SiaranPanel } from './SiaranPanel';
+import type { SiaranData } from '../../server/siaran';
 
-type Tab = 'ahli' | 'pengumuman' | 'kelas' | 'juara' | 'galeri' | 'jadual';
+type Tab = 'siaran' | 'ahli' | 'pengumuman' | 'kelas' | 'juara' | 'galeri' | 'jadual';
 
 const TABS: { id: Tab; label: string; icon: React.FC<{ className?: string }> }[] = [
+  { id: 'siaran', label: 'Siaran surau', icon: Radio },
   { id: 'ahli', label: 'Ahli kariah', icon: Users },
   { id: 'pengumuman', label: 'Pengumuman & blast', icon: Megaphone },
   { id: 'kelas', label: 'Kelas dibuka', icon: DoorOpen },
@@ -27,9 +30,10 @@ export const AdminDashboard: React.FC<{
   kariah: KariahData;
   galeri: GaleriData;
   kelasDibuka: KelasDibukaData;
+  siaran: SiaranData;
   userName: string;
-}> = ({ timetable, kariah, galeri, kelasDibuka, userName }) => {
-  const [tab, setTab] = useState<Tab>('ahli');
+}> = ({ timetable, kariah, galeri, kelasDibuka, siaran, userName }) => {
+  const [tab, setTab] = useState<Tab>('siaran');
 
   return (
     <div className="min-h-screen bg-cream text-stone-900">
@@ -69,6 +73,9 @@ export const AdminDashboard: React.FC<{
         {/* Semua panel kekal dimuatkan supaya data tidak hilang bila tukar tab. */}
         <div className={tab === 'ahli' || tab === 'pengumuman' ? '' : 'hidden'}>
           <KariahPanel initial={kariah} view={tab === 'pengumuman' ? 'pengumuman' : 'ahli'} />
+        </div>
+        <div className={tab === 'siaran' ? '' : 'hidden'}>
+          <SiaranPanel initial={siaran} />
         </div>
         <div className={tab === 'kelas' ? '' : 'hidden'}>
           <KelasDibukaPanel initial={kelasDibuka} />
