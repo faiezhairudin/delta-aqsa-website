@@ -12,10 +12,12 @@ import { WhatsappButton } from './components/WhatsappButton';
 import { Pengumuman } from './components/Pengumuman';
 import { DaftarKariah } from './components/DaftarKariah';
 import { JuaraKongsi } from './components/JuaraKongsi';
+import { KelasDibuka } from './components/KelasDibuka';
 import { useRefCapture } from './refTracking';
 import type { ClassItem, Subject } from './data';
 import type { Announcement, LeaderRow } from './kariah';
 import type { Photo } from './galeri';
+import type { OpenClass } from './kelasDibuka';
 
 export default function App({
   subjects,
@@ -23,19 +25,22 @@ export default function App({
   announcements,
   leaderboard,
   photos,
+  openClasses,
 }: {
   subjects: Subject[];
   classes: ClassItem[];
   announcements: Announcement[];
   leaderboard: LeaderRow[];
   photos: Photo[];
+  openClasses: OpenClass[];
 }) {
   useRefCapture();
   return (
     <div className="min-h-screen bg-brand-dark text-white overflow-x-clip">
-      <Navbar showGallery={photos.length > 0} />
+      <Navbar showGallery={photos.length > 0} showOpenClasses={openClasses.length > 0} />
       <main>
         <Hero classes={classes} />
+        <KelasDibuka items={openClasses} />
         <Pengumuman items={announcements} />
         <InfakSection />
         <DaftarKariah />

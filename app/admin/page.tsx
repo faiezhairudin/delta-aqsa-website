@@ -5,6 +5,7 @@ import { checkAdmin } from '../../src/server/auth';
 import { loadTimetable } from '../../src/server/timetable';
 import { loadKariah } from '../../src/server/kariah';
 import { loadGaleri } from '../../src/server/galeri';
+import { loadKelasDibuka } from '../../src/server/kelasDibuka';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export default async function AdminPage() {
   if (!user.email) {
     return (
       <Shell>
-        <p className="mt-3 text-stone-600">Log masuk dengan akaun ChatGPT untuk urus ahli kariah, pengumuman, galeri dan jadual kelas.</p>
+        <p className="mt-3 text-stone-600">Log masuk dengan akaun ChatGPT untuk urus ahli kariah, pengumuman, kelas dibuka, galeri dan jadual kelas.</p>
         <a
           href="/signin-with-chatgpt?return_to=%2Fadmin"
           target="_top"
@@ -55,6 +56,6 @@ export default async function AdminPage() {
     );
   }
 
-  const [timetable, kariah, galeri] = await Promise.all([loadTimetable(), loadKariah(), loadGaleri()]);
-  return <AdminDashboard timetable={timetable} kariah={kariah} galeri={galeri} userName={user.name ?? user.email} />;
+  const [timetable, kariah, galeri, kelasDibuka] = await Promise.all([loadTimetable(), loadKariah(), loadGaleri(), loadKelasDibuka()]);
+  return <AdminDashboard timetable={timetable} kariah={kariah} galeri={galeri} kelasDibuka={kelasDibuka} userName={user.name ?? user.email} />;
 }
