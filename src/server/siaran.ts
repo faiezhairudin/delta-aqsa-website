@@ -2,6 +2,7 @@ import { desc, eq } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { getDb } from '../../db';
 import { broadcasts } from '../../db/schema';
+import { cleanFbUrl, isFbShortLink, isFbVideoUrl } from '../siaran';
 import type { Broadcast } from '../siaran';
 
 export interface SiaranData {
@@ -32,6 +33,7 @@ export async function loadSiaran(limit = 20): Promise<SiaranData> {
   if (!db) return { items: [], fromDb: false, autoFb };
   try {
     await syncFromFacebook();
+    await fixShortLinks(db);
     const rows = await db
       .select()
       .from(broadcasts)
@@ -110,5 +112,73 @@ export async function syncFromFacebook(force = false) {
     }
   } catch (error) {
     console.error('Gagal ambil siaran dari Facebook', error);
+  }
+}
+
+// ------------------------------------------------------------------ Pautan kongsi pendek
+
+/** Ejen pengguna perangkak pratonton Facebook: Facebook pulangkan pautan penuh tanpa perlu log masuk. */
+const FB_UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+
+const metaUrl = (html: string) => {
+  const m =
+    html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:url["']/i) ||
+    html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+  return m ? m[1].replace(/&amp;/g, '&') : null;
+};
+
+/**
+ * Tukar pautan kongsi pendek (facebook.com/share/v/..., fb.watch/...) kepada pautan video penuh
+ * (…/videos/ID), kerana pemain video Facebook tunjuk "Video unavailable" untuk pautan kongsi.
+ * Jika gagal, pulangkan pautan asal.
+ */
+export async function expandFbLink(url: string): Promise<string> {
+  if (!isFbShortLink(url)) return url;
+  let current = url;
+  try {
+    for (let hop = 0; hop < 5; hop++) {
+      const res = await fetch(current, { redirect: 'manual', headers: { 'user-agent': FB_UA, 'accept-language': 'en' } });
+      const location = res.headers.get('location');
+      if (location) {
+        const target = new URL(location, current);
+        // Halaman log masuk: pautan video ada dalam parameter ?next=
+        const inner = target.searchParams.get('next');
+        const innerClean = inner && cleanFbUrl(inner);
+        if (innerClean && isFbVideoUrl(innerClean)) return innerClean;
+        const next = cleanFbUrl(target.toString());
+        if (!next) break;
+        if (isFbVideoUrl(next)) return next;
+        current = next;
+        continue;
+      }
+      if (res.ok) {
+        const found = metaUrl(await res.text());
+        const cleaned = found && cleanFbUrl(found);
+        if (cleaned && isFbVideoUrl(cleaned)) return cleaned;
+      }
+      break;
+    }
+  } catch (error) {
+    console.error('Gagal tukar pautan kongsi Facebook', error);
+  }
+  return url;
+}
+
+/** Siaran lama yang masih guna pautan kongsi pendek: cuba tukar sekali lagi (paling kerap setiap 5 minit). */
+let lastFix = 0;
+async function fixShortLinks(db: NonNullable<ReturnType<typeof getDb>>) {
+  if (Date.now() - lastFix < 5 * 60 * 1000) return;
+  lastFix = Date.now();
+  const rows = await db
+    .select()
+    .from(broadcasts)
+    .where(eq(broadcasts.hidden, 0))
+    .orderBy(desc(broadcasts.startedAt))
+    .limit(3);
+  for (const r of rows) {
+    if (!isFbShortLink(r.url)) continue;
+    const full = await expandFbLink(r.url);
+    if (full !== r.url) await db.update(broadcasts).set({ url: full }).where(eq(broadcasts.id, r.id));
   }
 }

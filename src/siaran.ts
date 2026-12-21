@@ -74,6 +74,12 @@ export function cleanFbUrl(raw: string): string | null {
   return u.toString();
 }
 
+/** Pautan kongsi pendek (fb.watch, facebook.com/share/...) yang pemain video Facebook tidak boleh buka terus. */
+export const isFbShortLink = (url: string) => /^https:\/\/(fb\.watch\/|www\.facebook\.com\/share\/)/i.test(url);
+
+/** Pautan video penuh yang boleh dibenam (…/videos/ID, watch?v=, reel, live). */
+export const isFbVideoUrl = (url: string) => /\/videos\/|\/watch\/?\?v=|\/reel\/|\/live\//i.test(url);
+
 /** Tarikh + masa ringkas waktu Malaysia, contoh "Isnin, 21 Disember 2026 · 6.45 pagi". */
 export function formatSiaranDate(iso: string) {
   const d = new Date(iso);

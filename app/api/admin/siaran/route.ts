@@ -2,26 +2,14 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '../../../../db';
 import { broadcasts } from '../../../../db/schema';
 import { checkAdmin } from '../../../../src/server/auth';
-import { loadSiaran, syncFromFacebook } from '../../../../src/server/siaran';
-import { cleanFbUrl } from '../../../../src/siaran';
+import { expandFbLink, loadSiaran, syncFromFacebook } from '../../../../src/server/siaran';
+import { cleanFbUrl, isFbShortLink } from '../../../../src/siaran';
 
 export const dynamic = 'force-dynamic';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const fail = (message: string, status = 400) => json({ error: message }, status);
-
-/** Pautan pendek fb.watch: cuba dapatkan pautan penuh supaya pemain video Facebook boleh membukanya. */
-async function expandShortLink(url: string) {
-  if (!/^https:\/\/fb\.watch\//i.test(url)) return url;
-  try {
-    const res = await fetch(url, { redirect: 'manual' });
-    const next = res.headers.get('location');
-    return (next && cleanFbUrl(next)) || url;
-  } catch {
-    return url;
-  }
-}
 
 export async function GET(request: Request) {
   if (!checkAdmin(request.headers).allowed) return fail('Tiada akses.', 403);
@@ -43,16 +31,19 @@ export async function POST(request: Request) {
   const id = Number(body.id);
   if (['end', 'relive', 'vertical', 'delete'].includes(body.action) && !Number.isInteger(id)) return fail('Siaran tidak sah.');
   const now = new Date().toISOString();
+  let shortLinkWarning = false;
 
   switch (body.action) {
     case 'add': {
       const cleaned = cleanFbUrl(String(body.url ?? '').slice(0, 1000));
       if (!cleaned) return fail('Tampal pautan video dari Facebook (facebook.com atau fb.watch).');
       const live = body.live ? 1 : 0;
+      const fullUrl = await expandFbLink(cleaned);
+      if (isFbShortLink(fullUrl)) shortLinkWarning = true;
       // Hanya satu siaran boleh "Sedang Live" pada satu masa.
       if (live) await db.update(broadcasts).set({ live: 0, endedAt: now }).where(eq(broadcasts.live, 1));
       await db.insert(broadcasts).values({
-        url: await expandShortLink(cleaned),
+        url: fullUrl,
         title: String(body.title ?? '').trim().slice(0, 160),
         live,
         vertical: body.vertical ? 1 : 0,
@@ -92,5 +83,14 @@ export async function POST(request: Request) {
       return fail('Tindakan tidak dikenali.');
   }
 
-  return json(await loadSiaran());
+  const data = await loadSiaran();
+  return json(
+    shortLinkWarning
+      ? {
+          ...data,
+          warning:
+            'Disimpan, tetapi ini pautan kongsi pendek dan Facebook mungkin tunjuk "Video unavailable". Buka pautan itu dalam Safari/Chrome, salin alamat di bar atas (ada /videos/ atau watch?v=), dan tampal semula.',
+        }
+      : data,
+  );
 }
