@@ -36,6 +36,13 @@
       "when": 1797431854637,
       "tag": "0004_referrals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797817951281,
+      "tag": "0005_open_classes",
+      "breakpoints": true
     }
   ]
 }

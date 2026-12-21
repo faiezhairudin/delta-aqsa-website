@@ -62,3 +62,9 @@ Lepas itu `npm run dev` dan buka `/admin` dengan pengepala tempatan `oai-authent
 ## Penting sebelum go-live
 
 Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya boleh dilihat oleh pelawat laman.
+
+## Kelas dibuka (kekosongan kelas)
+
+- Bahagian "Kelas masih dibuka" (`#kelas-dibuka`) dipaparkan di atas laman utama bila ada sekurang-kurangnya satu kelas yang dipaparkan. Setiap slot ada butang **Daftar** yang buka WhatsApp admin dengan mesej siap ditulis (nama kelas + slot), dan setiap kelas ada pautan **Kongsi di WhatsApp**.
+- `/admin` tab **Kelas dibuka**: tambah, ubah, susun, sembunyikan (bila penuh) atau padam. Slot dan maklumat ditulis satu baris satu perkara.
+- Jadual `open_classes`. Migrasi `drizzle/0005_open_classes.sql` (juga isi dua kelas: Hafazan dan Tashih & Tahsin).

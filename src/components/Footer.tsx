@@ -39,9 +39,12 @@ export const Footer: React.FC = () => (
       </div>
     </div>
     <div className="border-t border-white/10">
-      <p className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-white/50">
-        © {new Date().getFullYear()} DELTA AQ SAR. Pusat Pengajian Al-Quran, Shah Alam.
-      </p>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+        <p>© {new Date().getFullYear()} DELTA AQ SAR. Pusat Pengajian Al-Quran, Shah Alam.</p>
+        <a href="/admin" rel="nofollow" className="hover:text-white underline-offset-4 hover:underline">
+          Log masuk admin
+        </a>
+      </div>
     </div>
   </footer>
 );

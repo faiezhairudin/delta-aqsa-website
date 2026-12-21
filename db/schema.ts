@@ -67,3 +67,24 @@ export const photos = sqliteTable('photos', {
   /** Masa admin mengesahkan persetujuan ibu bapa atau penjaga. */
   parentConsentConfirmedAt: text('parent_consent_confirmed_at').notNull(),
 });
+
+/**
+ * Kelas yang masih ada kekosongan dan sedang mencari pelajar ("Kelas dibuka").
+ * Butiran dan slot ditulis satu baris satu perkara supaya mudah diubah di /admin.
+ */
+export const openClasses = sqliteTable('open_classes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Nama kelas, contoh "Hafazan Al-Quran". */
+  title: text('title').notNull(),
+  /** Maklumat pengajian, satu baris satu perkara. */
+  details: text('details').notNull().default(''),
+  /** Slot yang masih kosong, satu baris satu slot. Contoh "Ahad 9.00 - 11.00 pagi · Kumpulan lelaki". */
+  slots: text('slots').notNull(),
+  /** Nota pendek, contoh "Pengajian PERCUMA". */
+  note: text('note').notNull().default(''),
+  /** 1 = dipaparkan di laman utama. */
+  published: integer('published').notNull().default(1),
+  /** Nombor kecil dipaparkan dahulu. */
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});

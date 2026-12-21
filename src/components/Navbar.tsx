@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 
 const links = [
+  { label: 'Kelas Dibuka', href: '#kelas-dibuka' },
   { label: 'Infak', href: '#infak' },
   { label: 'Daftar Kariah', href: '#daftar' },
   { label: 'Juara Kongsi', href: '#juara' },
@@ -11,7 +12,7 @@ const links = [
 ];
 
 /** Telus di atas hero yang gelap, jadi kaca hijau gelap bila pelawat skrol ke bawah. */
-export const Navbar: React.FC<{ showGallery: boolean }> = ({ showGallery }) => {
+export const Navbar: React.FC<{ showGallery: boolean; showOpenClasses: boolean }> = ({ showGallery, showOpenClasses }) => {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export const Navbar: React.FC<{ showGallery: boolean }> = ({ showGallery }) => {
 
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-white/75">
           {links
-            .filter((link) => showGallery || link.href !== '#galeri')
+            .filter((link) => (showGallery || link.href !== '#galeri') && (showOpenClasses || link.href !== '#kelas-dibuka'))
             .map((l) => (
               <a key={l.href} href={l.href} className="hover:text-white transition-colors">
                 {l.label}
