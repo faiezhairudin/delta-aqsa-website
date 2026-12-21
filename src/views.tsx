@@ -8,6 +8,7 @@ import React from 'react';
 import { CalendarDays, MessageCircle, Sparkles } from 'lucide-react';
 import { SiteShell } from './components/SiteShell';
 import { Hero } from './components/Hero';
+import { WaktuSolat } from './components/WaktuSolat';
 import { InfakSection } from './components/InfakSection';
 import { Gallery } from './components/Gallery';
 import { Timetable } from './components/Timetable';
@@ -34,6 +35,7 @@ export function HomeView({
   return (
     <SiteShell current="utama">
       <Hero classes={classes} />
+      <WaktuSolat />
       <Gallery photos={photos} />
       <Pengumuman items={announcements} />
       <InfakSection />
