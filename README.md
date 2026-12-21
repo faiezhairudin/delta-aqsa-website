@@ -68,3 +68,12 @@ Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya bol
 - Bahagian "Kelas masih dibuka" (`#kelas-dibuka`) dipaparkan di atas laman utama bila ada sekurang-kurangnya satu kelas yang dipaparkan. Setiap slot ada butang **Daftar** yang buka WhatsApp admin dengan mesej siap ditulis (nama kelas + slot), dan setiap kelas ada pautan **Kongsi di WhatsApp**.
 - `/admin` tab **Kelas dibuka**: tambah, ubah, susun, sembunyikan (bila penuh) atau padam. Slot dan maklumat ditulis satu baris satu perkara.
 - Jadual `open_classes`. Migrasi `drizzle/0005_open_classes.sql` (juga isi dua kelas: Hafazan dan Tashih & Tahsin).
+
+## Siaran kuliah Surau Ar-Rawdhah (`/surau`)
+
+- Logo Surau Ar-Rawdhah di menu atas (sebelah logo DELTA) buka `/surau`: satu pautan tetap untuk jemaah simpan atau kongsi di grup WhatsApp.
+- Bahagian atas ikut keadaan siaran terbaru: **Sedang Live** → **Rakaman Kuliah Hari Ini** (selepas admin tekan Tamat live, atau sendiri selepas 3 jam) → **Rakaman Terakhir** dengan tarikh jelas jika siaran hari ini belum bermula. Halaman semak `/api/siaran` setiap minit.
+- Bawah video: aktiviti terdekat (dari jadual kelas), pengumuman, WhatsApp dan lokasi, dan plugin halaman Facebook surau (hantaran terkini dikemas kini sendiri oleh Facebook).
+- `/admin` tab **Siaran surau**: tampal pautan video Facebook dari telefon (Kongsi > Salin pautan), pilih Sedang live / Rakaman, tanda video tegak, Tamat live, padam.
+- Pilihan automatik: tetapkan rahsia `FB_PAGE_TOKEN` (Page access token halaman Facebook surau, dari admin Page tersebut) dan jika perlu `FB_PAGE_ID`. Siaran live baru diambil dari Graph API (`/live_videos`) sendiri, disemak paling kerap setiap 2 minit.
+- Migrasi: `drizzle/0006_broadcasts.sql`.

@@ -88,3 +88,26 @@ export const openClasses = sqliteTable('open_classes', {
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
 });
+
+/**
+ * Siaran kuliah Surau Ar-Rawdhah dari Facebook (halaman /surau).
+ * Admin tampal pautan video; baris terbaru dipaparkan di atas halaman.
+ */
+export const broadcasts = sqliteTable('broadcasts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Pautan video Facebook (sudah dikemaskan, contoh https://www.facebook.com/SurauArRawdhah/videos/123). */
+  url: text('url').notNull(),
+  /** Tajuk pendek, contoh "Kuliah Subuh: Tafsir Surah Yasin". */
+  title: text('title').notNull().default(''),
+  /** 1 = sedang live (label "Sedang Live" hilang sendiri selepas beberapa jam atau bila admin tamatkan). */
+  live: integer('live').notNull().default(0),
+  /** 1 = video tegak dari telefon (9:16). */
+  vertical: integer('vertical').notNull().default(0),
+  /** Masa siaran bermula (ISO). Menentukan "hari ini" atau "rakaman terakhir". */
+  startedAt: text('started_at').notNull(),
+  /** Masa admin tekan "Tamat live" (ISO). */
+  endedAt: text('ended_at'),
+  /** ID video Facebook bila diambil automatik melalui Graph API. */
+  fbId: text('fb_id').unique(),
+  createdAt: text('created_at').notNull(),
+});

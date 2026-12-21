@@ -18,6 +18,8 @@ import { DaftarKariah } from './components/DaftarKariah';
 import { JuaraKongsi } from './components/JuaraKongsi';
 import { KelasDibuka } from './components/KelasDibuka';
 import { Kiblat } from './components/Kiblat';
+import { SiaranSurau } from './components/SiaranSurau';
+import type { Broadcast } from './siaran';
 import { whatsappLink } from './data';
 import type { ClassItem, Subject } from './data';
 import type { Announcement, LeaderRow } from './kariah';
@@ -121,6 +123,20 @@ export function KiblatView() {
   return (
     <SiteShell current="kiblat">
       <Kiblat />
+    </SiteShell>
+  );
+}
+
+export function SurauView(props: {
+  broadcast: Broadcast | null;
+  serverNow: string;
+  subjects: Subject[];
+  classes: ClassItem[];
+  announcements: Announcement[];
+}) {
+  return (
+    <SiteShell current="surau">
+      <SiaranSurau {...props} />
     </SiteShell>
   );
 }
