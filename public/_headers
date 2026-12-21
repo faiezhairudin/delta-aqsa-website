@@ -11,3 +11,7 @@
   Cache-Control: public, max-age=86400
 /*.jpeg
   Cache-Control: public, max-age=86400
+
+# Service worker mesti sentiasa terkini supaya pembetulan peringatan solat terus sampai.
+/sw.js
+  Cache-Control: no-cache

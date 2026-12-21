@@ -136,3 +136,20 @@ export const surauKariah = sqliteTable('surau_kariah', {
   source: text('source').notNull().default(''),
   createdAt: text('created_at').notNull(),
 });
+
+/** Pelayar/telefon yang minta peringatan masuk waktu solat (Web Push). */
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Alamat push yang diberi pelayar (unik bagi setiap pelayar). */
+  endpoint: text('endpoint').notNull().unique(),
+  createdAt: text('created_at').notNull(),
+});
+
+/**
+ * Tetapan dalaman ringkas (kunci-nilai). Contoh: kunci VAPID untuk Web Push yang dijana sendiri
+ * kali pertama diperlukan, dan rekod waktu solat yang sudah dihantar peringatannya.
+ */
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});

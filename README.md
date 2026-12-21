@@ -77,3 +77,11 @@ Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya bol
 - `/admin` tab **Siaran surau**: tampal pautan video Facebook dari telefon (Kongsi > Salin pautan), pilih Sedang live / Rakaman, tanda video tegak, Tamat live, padam.
 - Pilihan automatik: tetapkan rahsia `FB_PAGE_TOKEN` (Page access token halaman Facebook surau, dari admin Page tersebut) dan jika perlu `FB_PAGE_ID`. Siaran live baru diambil dari Graph API (`/live_videos`) sendiri, disemak paling kerap setiap 2 minit.
 - Migrasi: `drizzle/0006_broadcasts.sql`.
+
+## Peringatan masuk waktu solat (Web Push)
+
+- Pengguna tekan "Hidupkan peringatan solat" di kad waktu solat. Pelayar simpan langganan di `/api/push` (jadual `push_subscriptions`, hanya alamat push, tiada data peribadi). iPhone perlu "Tambah ke Skrin Utama" dahulu (`public/manifest.webmanifest`).
+- Kunci VAPID dijana sendiri kali pertama dan disimpan dalam jadual `settings`; tiada rahsia perlu ditetapkan.
+- Sites tiada penjadual, jadi **sesuatu mesti memanggil `https://<domain>/api/push/hantar` setiap minit** (contoh akaun percuma cron-job.org). Panggilan itu selamat diulang: setiap waktu solat dihantar sekali sahaja, dan hanya dalam 20 minit selepas masuk waktu.
+- Push dihantar tanpa isi; `public/sw.js` ambil `/api/waktu-solat` untuk tulis "Dah masuk waktu Asar".
+- Bila laman sedang dibuka, `src/peringatan.ts` bunyikan loceng dan tunjuk notifikasi tepat pada waktunya (tidak bergantung pada cron).

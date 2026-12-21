@@ -57,6 +57,13 @@
       "when": 1797872268525,
       "tag": "0007_surau_kariah",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797874051709,
+      "tag": "0008_push_waktu_solat",
+      "breakpoints": true
     }
   ]
 }
