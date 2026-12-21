@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CalendarHeart, Clock, Moon } from 'lucide-react';
+import { ArrowRight, CalendarHeart, Clock, Compass, Moon } from 'lucide-react';
 import {
   PRAYERS,
   SOLAT_ZONE_LABEL,
@@ -153,11 +153,19 @@ export const WaktuSolat: React.FC = () => {
             })}
           </ul>
 
-          <p className="mt-3 text-xs text-white/45">
-            {data?.source === 'anggaran'
-              ? 'Anggaran kiraan (kaedah JAKIM) kerana sumber JAKIM tidak dapat dicapai. Beza mungkin 1-5 minit.'
-              : 'Sumber: JAKIM e-Solat.'}
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-white/45">
+              {data?.source === 'anggaran'
+                ? 'Anggaran kiraan (kaedah JAKIM) kerana sumber JAKIM tidak dapat dicapai. Beza mungkin 1-5 minit.'
+                : 'Sumber: JAKIM e-Solat.'}
+            </p>
+            <a
+              href="/kiblat"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-gold/70 hover:bg-gold hover:text-brand-dark text-gold font-bold px-4 py-2 text-sm transition-colors"
+            >
+              <Compass className="w-4 h-4" aria-hidden /> Arah kiblat
+            </a>
+          </div>
         </div>
 
         {/* Kiraan hari */}

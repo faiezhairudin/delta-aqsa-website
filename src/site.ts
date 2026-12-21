@@ -1,5 +1,6 @@
 /** Halaman-halaman laman. Setiap satu ada pautan sendiri supaya senang dikongsi. */
-export type PageId = 'utama' | 'infak' | 'jadual' | 'kelas-dibuka' | 'daftar' | 'juara';
+/** 'kiblat' ada halaman sendiri tetapi tidak dalam menu (dibuka dari bahagian waktu solat). */
+export type PageId = 'utama' | 'infak' | 'jadual' | 'kelas-dibuka' | 'daftar' | 'juara' | 'kiblat';
 
 export const PAGES: { id: PageId; href: string; label: string; tab: string }[] = [
   { id: 'utama', href: '/', label: 'Utama', tab: 'Utama' },

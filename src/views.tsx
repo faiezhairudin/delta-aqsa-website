@@ -17,6 +17,7 @@ import { Pengumuman } from './components/Pengumuman';
 import { DaftarKariah } from './components/DaftarKariah';
 import { JuaraKongsi } from './components/JuaraKongsi';
 import { KelasDibuka } from './components/KelasDibuka';
+import { Kiblat } from './components/Kiblat';
 import { whatsappLink } from './data';
 import type { ClassItem, Subject } from './data';
 import type { Announcement, LeaderRow } from './kariah';
@@ -112,6 +113,14 @@ export function JuaraView({ leaderboard }: { leaderboard: LeaderRow[] }) {
   return (
     <SiteShell current="juara">
       <JuaraKongsi initial={leaderboard} />
+    </SiteShell>
+  );
+}
+
+export function KiblatView() {
+  return (
+    <SiteShell current="kiblat">
+      <Kiblat />
     </SiteShell>
   );
 }
