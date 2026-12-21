@@ -6,7 +6,7 @@ import { OpenClass, daftarText, lines } from '../kelasDibuka';
 const shareText = (c: OpenClass, origin: string) =>
   `*Kelas ${c.title} masih dibuka!*\n\nSlot yang masih kosong:\n${lines(c.slots)
     .map((s) => `• ${s}`)
-    .join('\n')}${c.note ? `\n\n${c.note}` : ''}\n\nDaftar: ${origin}/#kelas-dibuka`;
+    .join('\n')}${c.note ? `\n\n${c.note}` : ''}\n\nDaftar: ${origin}/kelas-dibuka`;
 
 /** Pengumuman kelas yang masih ada kekosongan. Tidak dipaparkan jika tiada. */
 export const KelasDibuka: React.FC<{ items: OpenClass[] }> = ({ items }) => {

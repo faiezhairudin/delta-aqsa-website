@@ -90,7 +90,7 @@ export function monthStartIso(now = new Date()): string {
   return new Date(Date.UTC(myt.getUTCFullYear(), myt.getUTCMonth(), 1) - 8 * 3600_000).toISOString();
 }
 
-export const shareUrl = (origin: string, code: string) => `${origin}/?ref=${code}#infak`;
+export const shareUrl = (origin: string, code: string) => `${origin}/infak?ref=${code}`;
 
 export const shareMessage = (url: string) =>
   'Assalamualaikum. Saya dah daftar sebagai ahli kariah Surau Ar-Rawdhah.\n\n' +

@@ -81,7 +81,7 @@ export const JuaraKongsi: React.FC<{ initial: LeaderRow[] }> = ({ initial }) => 
               <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                 <p className="text-white/70 flex-1">Daftar dulu untuk dapat pautan kongsi anda sendiri.</p>
                 <a
-                  href="#daftar"
+                  href="/daftar"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-gold hover:bg-[#b58d2c] text-brand-dark font-extrabold px-6 py-3"
                 >
                   <UserPlus className="w-5 h-5" /> Daftar & dapat pautan
