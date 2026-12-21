@@ -41,9 +41,14 @@ export const Footer: React.FC = () => (
     <div className="border-t border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
         <p>© {new Date().getFullYear()} DELTA AQ SAR. Pusat Pengajian Al-Quran, Shah Alam.</p>
-        <a href="/admin" rel="nofollow" className="hover:text-white underline-offset-4 hover:underline">
-          Log masuk admin
-        </a>
+        <div className="flex items-center gap-4">
+          <a href="/juara" className="hover:text-white underline-offset-4 hover:underline">
+            Juara Kongsi
+          </a>
+          <a href="/admin" rel="nofollow" className="hover:text-white underline-offset-4 hover:underline">
+            Log masuk admin
+          </a>
+        </div>
       </div>
     </div>
   </footer>

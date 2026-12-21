@@ -140,3 +140,11 @@ export function SurauView(props: {
     </SiteShell>
   );
 }
+
+export function WaktuSolatView() {
+  return (
+    <SiteShell current="waktu-solat">
+      <WaktuSolat asPage />
+    </SiteShell>
+  );
+}

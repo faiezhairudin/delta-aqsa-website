@@ -68,7 +68,8 @@ function saveForToday(d: SolatResponse) {
   }
 }
 
-export const WaktuSolat: React.FC = () => {
+/** asPage: dipaparkan sebagai halaman /waktu-solat sendiri (dengan tajuk besar). */
+export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) => {
   const [now, setNow] = useState<Date | null>(null);
   const [data, setData] = useState<SolatResponse | null>(null);
 
@@ -123,7 +124,13 @@ export const WaktuSolat: React.FC = () => {
   const others = events.filter((e) => e !== ramadan && !(inRamadan && e === raya)).slice(0, 4);
 
   return (
-    <section id="waktu-solat" className="py-12 md:py-16 border-b border-white/10 scroll-mt-20">
+    <section id="waktu-solat" className={`py-12 md:py-16 scroll-mt-20 ${asPage ? '' : 'border-b border-white/10'}`}>
+      {asPage && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">Waktu Solat</h1>
+          <p className="mt-2 text-white/70">Shah Alam & Petaling, serta kiraan hari ke Ramadan dan tarikh penting.</p>
+        </div>
+      )}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-5 gap-5 lg:items-start">
         {/* Waktu solat */}
         <div className="lg:col-span-3 rounded-3xl border border-white/15 bg-white/[0.05] p-5 sm:p-7">
