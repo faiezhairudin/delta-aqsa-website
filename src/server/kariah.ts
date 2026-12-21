@@ -1,4 +1,5 @@
 import { count, desc, eq, sql } from 'drizzle-orm';
+import { cached } from './publicCache';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { getDb } from '../../db';
 import { announcements, members } from '../../db/schema';
@@ -65,6 +66,10 @@ export async function loadPublicAnnouncements(limit = 3): Promise<Announcement[]
     return [];
   }
 }
+
+/** Untuk halaman awam: pengumuman melalui cache (lihat publicCache.ts). Senarai kosong tidak disimpan (mungkin ralat). */
+export const loadPublicAnnouncementsCached = (limit: 2 | 3 = 3) =>
+  cached(limit === 2 ? 'pengumuman-2' : 'pengumuman-3', () => loadPublicAnnouncements(limit), (list) => list.length > 0);
 
 type Scored = { id: number; name: string; joins: number; visits: number };
 

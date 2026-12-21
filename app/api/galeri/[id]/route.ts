@@ -11,6 +11,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!db || !Number.isInteger(id)) return new Response('Tiada', { status: 404 });
 
   const small = new URL(request.url).searchParams.get('saiz') === 'kecil';
+  // Gambar tidak pernah ditukar (muat naik baru = nombor baru), jadi nombor + saiz cukup sebagai ETag.
+  const etag = `"galeri-${id}-${small ? 'kecil' : 'besar'}"`;
+  // Pelayar tetap semak setiap kali (gambar yang dipadam, cth. ibu bapa tarik balik izin, terus hilang),
+  // tetapi gambar yang masih ada dibalas 304 tanpa dimuat turun semula.
+  const cacheControl = 'private, no-cache';
+  if (request.headers.get('if-none-match') === etag) {
+    const [exists] = await db.select({ id: photos.id }).from(photos).where(eq(photos.id, id)).limit(1);
+    if (!exists) return new Response('Tiada', { status: 404 });
+    return new Response(null, { status: 304, headers: { etag, 'cache-control': cacheControl } });
+  }
   const [row] = await db
     .select({ mime: photos.mime, data: small ? photos.thumb : photos.image })
     .from(photos)
@@ -22,9 +32,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return new Response(bytes, {
     headers: {
       'content-type': row.mime,
-      // Gambar tidak pernah ditukar (muat naik baru = nombor baru), jadi pelayar pelawat boleh simpan sehari.
-      // "private": tiada salinan di CDN, supaya gambar yang dipadam (cth. ibu bapa tarik balik izin) tidak terus tersebar.
-      'cache-control': 'private, max-age=86400',
+      etag,
+      'cache-control': cacheControl,
     },
   });
 }

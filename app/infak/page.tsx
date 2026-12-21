@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { InfakView } from "../../src/views";
-import { loadPublicAnnouncements } from "../../src/server/kariah";
+import { loadPublicAnnouncementsCached } from "../../src/server/kariah";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default async function InfakPage() {
-  return <InfakView announcements={await loadPublicAnnouncements()} />;
+  return <InfakView announcements={await loadPublicAnnouncementsCached()} />;
 }

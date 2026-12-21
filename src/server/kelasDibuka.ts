@@ -1,4 +1,5 @@
 import { asc, desc, eq } from 'drizzle-orm';
+import { cached } from './publicCache';
 import { getDb } from '../../db';
 import { openClasses } from '../../db/schema';
 import type { OpenClass } from '../kelasDibuka';
@@ -34,3 +35,6 @@ export async function loadKelasDibuka(onlyPublished = false): Promise<KelasDibuk
     return { items: [], fromDb: false };
   }
 }
+
+/** Untuk halaman awam: kelas yang dipaparkan sahaja, melalui cache (lihat publicCache.ts). */
+export const loadKelasDibukaCached = () => cached('kelas-dibuka', () => loadKelasDibuka(true), (d) => d.fromDb);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JadualView } from "../../src/views";
-import { loadTimetable } from "../../src/server/timetable";
+import { loadTimetableCached } from "../../src/server/timetable";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default async function JadualPage() {
-  const { subjects, classes } = await loadTimetable();
+  const { subjects, classes } = await loadTimetableCached();
   return <JadualView subjects={subjects} classes={classes} />;
 }

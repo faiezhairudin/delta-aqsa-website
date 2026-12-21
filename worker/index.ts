@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { clearPublicCache } from "../src/server/publicCache";
 
 interface Env {
   ASSETS: {
@@ -41,7 +42,13 @@ const worker = {
       }, allowedWidths);
     }
 
-    return handler.fetch(request, env, ctx);
+    const response = await handler.fetch(request, env, ctx);
+
+    // Admin simpan perubahan: kosongkan cache halaman awam supaya perubahan terus kelihatan.
+    if (request.method === "POST" && url.pathname.startsWith("/api/admin") && response.ok) {
+      await clearPublicCache();
+    }
+    return response;
   },
 };
 

@@ -1,4 +1,5 @@
 import { asc, desc } from 'drizzle-orm';
+import { cached } from './publicCache';
 import { getDb } from '../../db';
 import { photos } from '../../db/schema';
 import { Photo, photoUrl } from '../galeri';
@@ -28,3 +29,6 @@ export async function loadGaleri(): Promise<GaleriData> {
     return fallback;
   }
 }
+
+/** Untuk halaman awam: senarai galeri melalui cache (lihat publicCache.ts). */
+export const loadGaleriCached = () => cached('galeri', loadGaleri, (d) => d.fromDb);
