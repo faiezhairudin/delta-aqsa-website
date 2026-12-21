@@ -176,10 +176,13 @@ export type UpcomingEvent = { name: string; date: string; daysLeft: number; hijr
  * Contoh: Umm al-Qura kata 12 Rejab, JAKIM kata 11 Rejab -> tarikh Malaysia 1 hari lewat (+1).
  */
 export function hijriOffset(todayKey: string, jakim: Hijri | null): number {
-  const uq = toHijri(todayKey);
-  if (!uq || !jakim || uq.year !== jakim.year || uq.month !== jakim.month) return 0;
-  const diff = uq.day - jakim.day;
-  return Math.abs(diff) <= 2 ? diff : 0;
+  if (!jakim) return 0;
+  // Cari s supaya Umm al-Qura (hari ini + s) = tarikh JAKIM hari ini; berfungsi merentas bulan/tahun.
+  for (const shift of [0, -1, 1, -2, 2]) {
+    const uq = toHijri(addDays(todayKey, shift));
+    if (uq && uq.year === jakim.year && uq.month === jakim.month && uq.day === jakim.day) return -shift;
+  }
+  return 0;
 }
 
 /**

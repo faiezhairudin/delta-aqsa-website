@@ -56,23 +56,32 @@ export const WaktuSolat: React.FC = () => {
   useEffect(() => {
     setNow(new Date());
     const timer = setInterval(() => setNow(new Date()), 20_000);
-    let cancelled = false;
-    fetch('/api/waktu-solat')
-      .then((r) => (r.ok ? (r.json() as Promise<SolatResponse>) : Promise.reject(r.status)))
-      .then((d) => !cancelled && Array.isArray(d.days) && d.days.length > 0 && setData(d))
-      .catch(() => {
-        if (cancelled) return;
-        const today = myDateKey();
-        setData({ zone: 'SGR01', source: 'anggaran', days: [0, 1, 2].map((i) => computeSolatDay(addDays(today, i))) });
-      });
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, []);
 
   const todayKey = now ? myDateKey(now) : null;
-  const today = data && todayKey ? data.days.find((d) => d.date === todayKey) ?? data.days[0] : null;
+
+  // Ambil waktu solat semula bila tarikh Malaysia bertukar (laman dibiar terbuka melepasi tengah malam).
+  useEffect(() => {
+    if (!todayKey) return;
+    let cancelled = false;
+    fetch('/api/waktu-solat')
+      .then((r) => (r.ok ? (r.json() as Promise<SolatResponse>) : Promise.reject(r.status)))
+      .then((d) => {
+        if (cancelled) return;
+        if (!Array.isArray(d.days) || !d.days.some((day) => day.date === todayKey)) throw new Error('tarikh lama');
+        setData(d);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setData({ zone: 'SGR01', source: 'anggaran', days: [0, 1, 2].map((i) => computeSolatDay(addDays(todayKey, i))) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [todayKey]);
+
+  const today = data && todayKey ? data.days.find((d) => d.date === todayKey) ?? null : null;
   const next = data && now ? nextPrayer(data.days, now) : null;
   const current = today && now ? currentPrayer(today, now) : null;
   const jakimHijri = today?.date === todayKey ? parseHijri(today?.hijri) : null;
