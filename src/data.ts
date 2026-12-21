@@ -252,3 +252,19 @@ export const groupByTime = (items: ClassItem[]) => {
  * Gambar pertama dipaparkan di bahagian atas laman. Bahagian galeri hanya muncul bila ada gambar.
  */
 export const PHOTOS: { src: string; caption: string }[] = [];
+
+// Profil pusat: dipaparkan di hero halaman utama.
+export const PENGERUSI = {
+  name: 'Ustaz Rusdi Alias',
+  role: 'Pengerusi',
+  portrait: '/pusat-pengajian/ustaz-rusdi-alias-portrait.webp',
+};
+
+export const VISI =
+  'Melahirkan generasi yang faham dan menghayati Al-Quran melalui manhaj penguasaan bahasa dan ilmu syara’ yang berdisiplin, ke arah pembentukan masyarakat berilmu, beradab dan hidup berpandukan wahyu.';
+
+export const MISI = [
+  'Menyediakan pengajian al-Quran dan ilmu syarak secara tersusun, berperingkat dan berpandukan sumber muktabar serta bimbingan guru yang berkelayakan.',
+  'Membentuk insan berilmu yang beradab, berdisiplin serta menghayati dan mengamalkan ilmu Al-Quran dalam kehidupan seharian.',
+  'Menyebarluaskan ilmu dan membimbing masyarakat melalui pendidikan serta khidmat komuniti ke arah kehidupan berpandukan wahyu.',
+];

@@ -142,7 +142,7 @@ const MembersSection: React.FC<{ data: KariahData; busy: boolean; run: (b: unkno
       />
 
       {data.members.length === 0 ? (
-        <p className="mt-6 text-stone-500">Belum ada ahli berdaftar. Kongsi pautan laman dengan #daftar kepada kariah.</p>
+        <p className="mt-6 text-stone-500">Belum ada ahli berdaftar. Kongsi pautan /daftar kepada kariah.</p>
       ) : (
         <ul className="mt-3 divide-y divide-stone-100">
           {list.map((m) => (

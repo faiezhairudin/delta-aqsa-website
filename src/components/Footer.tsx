@@ -31,7 +31,7 @@ export const Footer: React.FC = () => (
         <p className="font-bold uppercase tracking-widest text-gold text-xs">Sokong kami</p>
         <p className="text-sm">Infak bulanan anda memastikan kelas Al-Quran terus berjalan.</p>
         <a
-          href="#infak"
+          href="/infak"
           className="inline-block rounded-full bg-gold hover:bg-[#b58d2c] text-brand-dark font-extrabold px-6 py-3 transition-colors"
         >
           Infak Bulanan

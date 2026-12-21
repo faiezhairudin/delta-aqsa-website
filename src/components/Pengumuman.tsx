@@ -17,7 +17,7 @@ export const Pengumuman: React.FC<{ items: Announcement[] }> = ({ items }) => {
           <h2 className="mt-1 text-2xl sm:text-4xl font-black tracking-tight text-white">{latest.title}</h2>
           <p className="mt-4 text-lg text-white/80 whitespace-pre-line leading-relaxed">{latest.body}</p>
           <a
-            href="#infak"
+            href="/infak"
             className="mt-6 inline-block rounded-full bg-gold hover:bg-[#d9b453] text-brand-dark font-bold px-6 py-3 transition-colors"
           >
             Infak sekarang

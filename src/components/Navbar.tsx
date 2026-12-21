@@ -1,18 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-
-const links = [
-  { label: 'Kelas Dibuka', href: '#kelas-dibuka' },
-  { label: 'Infak', href: '#infak' },
-  { label: 'Daftar Kariah', href: '#daftar' },
-  { label: 'Juara Kongsi', href: '#juara' },
-  { label: 'Galeri', href: '#galeri' },
-  { label: 'Jadual Kelas', href: '#jadual' },
-  { label: 'Lokasi', href: '#lokasi' },
-];
+import { PAGES, type PageId } from '../site';
 
 /** Telus di atas hero yang gelap, jadi kaca hijau gelap bila pelawat skrol ke bawah. */
-export const Navbar: React.FC<{ showGallery: boolean; showOpenClasses: boolean }> = ({ showGallery, showOpenClasses }) => {
+export const Navbar: React.FC<{ current: PageId }> = ({ current }) => {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -29,7 +20,7 @@ export const Navbar: React.FC<{ showGallery: boolean; showOpenClasses: boolean }
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
-        <a href="#" className="flex items-center gap-2.5 shrink-0">
+        <a href="/" className="flex items-center gap-2.5 shrink-0">
           <span className="w-10 h-10 rounded-full bg-white overflow-hidden ring-1 ring-white/30">
             <span
               role="img"
@@ -43,19 +34,30 @@ export const Navbar: React.FC<{ showGallery: boolean; showOpenClasses: boolean }
           </span>
         </a>
 
-        <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-white/75">
-          {links
-            .filter((link) => (showGallery || link.href !== '#galeri') && (showOpenClasses || link.href !== '#kelas-dibuka'))
-            .map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-white transition-colors">
-                {l.label}
-              </a>
-            ))}
+        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-white/75">
+          {PAGES.filter((p) => p.id !== 'infak').map((p) => (
+            <a
+              key={p.id}
+              href={p.href}
+              aria-current={p.id === current ? 'page' : undefined}
+              className={`transition-colors ${p.id === current ? 'text-gold' : 'hover:text-white'}`}
+            >
+              {p.label}
+            </a>
+          ))}
+          <a href="/#hubungi" className="hover:text-white transition-colors">
+            Hubungi
+          </a>
         </nav>
 
         <a
-          href="#infak"
-          className="inline-flex items-center gap-2 rounded-full border border-white/40 hover:border-gold hover:bg-gold hover:text-brand-dark text-white font-semibold text-sm px-5 py-2.5 transition-colors"
+          href="/infak"
+          aria-current={current === 'infak' ? 'page' : undefined}
+          className={`inline-flex items-center gap-2 rounded-full border font-semibold text-sm px-5 py-2.5 transition-colors ${
+            current === 'infak'
+              ? 'bg-gold border-gold text-brand-dark'
+              : 'border-white/40 hover:border-gold hover:bg-gold hover:text-brand-dark text-white'
+          }`}
         >
           Infak Bulanan <ArrowRight className="w-4 h-4" aria-hidden />
         </a>

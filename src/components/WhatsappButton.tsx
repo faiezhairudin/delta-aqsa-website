@@ -46,7 +46,7 @@ export const WhatsappButton: React.FC = () => {
   }, [open]);
 
   return (
-    <div ref={boxRef} className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div ref={boxRef} className="fixed bottom-24 lg:bottom-5 right-4 lg:right-5 z-50 flex flex-col items-end gap-3">
       {open && (
         <div
           id="whatsapp-admin-menu"
@@ -100,10 +100,10 @@ export const WhatsappButton: React.FC = () => {
         aria-expanded={open}
         aria-controls="whatsapp-admin-menu"
         aria-label={open ? 'Tutup menu WhatsApp' : 'Tanya admin di WhatsApp'}
-        className="flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white font-bold shadow-xl transition-colors h-14 pl-4 pr-5"
+        className="flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1fb757] text-white font-bold shadow-xl transition-colors h-14 justify-center w-14 lg:w-auto lg:pl-4 lg:pr-5"
       >
         {open ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
-        <span>{open ? 'Tutup' : 'Tanya admin'}</span>
+        <span className="hidden lg:inline">{open ? 'Tutup' : 'Tanya admin'}</span>
       </button>
     </div>
   );
