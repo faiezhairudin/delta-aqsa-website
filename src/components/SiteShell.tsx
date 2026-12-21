@@ -10,6 +10,7 @@ import type { PageId } from '../site';
 
 /** Pautan lama (sebelum laman dipecahkan) guna #bahagian di halaman utama. Hantar ke halaman barunya. */
 const OLD_HASHES: Record<string, string> = {
+  '#infak': '/infak',
   '#kelas-dibuka': '/kelas-dibuka',
   '#jadual': '/jadual',
   '#daftar': '/daftar',
