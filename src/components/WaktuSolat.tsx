@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PeringatanSolat } from './PeringatanSolat';
+import { alertNow, isOn as peringatanOn } from '../peringatan';
 import { ArrowRight, CalendarHeart, Clock, Compass, Moon } from 'lucide-react';
 import {
   PRAYERS,
@@ -117,6 +119,21 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
   const offset = todayKey ? hijriOffset(todayKey, jakimHijri) : 0;
   const events = useMemo(() => (todayKey ? upcomingEvents(todayKey, offset) : []), [todayKey, offset]);
 
+  // Bila laman dibuka dan peringatan dihidupkan: bunyi + notifikasi tepat bila waktu masuk.
+  const prevNow = useRef<Date | null>(null);
+  useEffect(() => {
+    const prev = prevNow.current;
+    prevNow.current = now;
+    if (!prev || !now || !data || !peringatanOn()) return;
+    for (const day of data.days) {
+      for (const p of PRAYERS) {
+        if (p.key === 'syuruk') continue;
+        const at = atMyTime(day.date, day[p.key]);
+        if (at > prev && at <= now) void alertNow(p.label, formatSolatTime(day[p.key]));
+      }
+    }
+  }, [now, data]);
+
   const ramadan = events.find((e) => e.ramadan);
   const hijriToday = hijri;
   const inRamadan = hijriToday?.month === 9;
@@ -192,12 +209,15 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
                 ? 'Anggaran kiraan (kaedah JAKIM) kerana sumber JAKIM tidak dapat dicapai. Beza mungkin 1-5 minit.'
                 : 'Sumber: JAKIM e-Solat.'}
             </p>
-            <a
-              href="/kiblat"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-gold/70 hover:bg-gold hover:text-brand-dark text-gold font-bold px-4 py-2 text-sm transition-colors"
-            >
-              <Compass className="w-4 h-4" aria-hidden /> Arah kiblat
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              <PeringatanSolat />
+              <a
+                href="/kiblat"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-gold/70 hover:bg-gold hover:text-brand-dark text-gold font-bold px-4 py-2 text-sm transition-colors"
+              >
+                <Compass className="w-4 h-4" aria-hidden /> Arah kiblat
+              </a>
+            </div>
           </div>
         </div>
 

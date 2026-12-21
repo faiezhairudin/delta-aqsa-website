@@ -1,0 +1,16 @@
+{
+  "name": "DELTA AQ SAR · Surau Ar-Rawdhah",
+  "short_name": "DELTA AQ SAR",
+  "description": "Waktu solat Shah Alam, peringatan masuk waktu, jadual kelas Al-Quran dan infak Surau Ar-Rawdhah.",
+  "lang": "ms",
+  "start_url": "/waktu-solat",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#062e20",
+  "theme_color": "#062e20",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -2,6 +2,7 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { clearPublicCache } from "../src/server/publicCache";
+import { sendDuePrayer } from "../src/server/push";
 
 interface Env {
   ASSETS: {
@@ -49,6 +50,11 @@ const worker = {
       await clearPublicCache();
     }
     return response;
+  },
+
+  /** Jika hos menyokong Cron Trigger (setiap minit), peringatan waktu solat dihantar terus dari sini. */
+  async scheduled(_event: unknown, _env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(sendDuePrayer().catch((error) => console.error("Gagal hantar peringatan solat", error)));
   },
 };
 
