@@ -35,9 +35,13 @@ export function siaranStatus(b: Broadcast | null, now: Date): SiaranStatus {
   return myDateKey(started) === myDateKey(now) ? 'today' : 'last';
 }
 
-/** Pautan pemain video Facebook untuk iframe. */
-export const fbEmbedUrl = (url: string) =>
-  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=false&allowfullscreen=true`;
+/**
+ * Pautan pemain video Facebook untuk iframe. Lebar dan tinggi mesti sama dengan saiz iframe:
+ * tanpa itu Facebook lukis pemain 500px lebar, jadi di telefon video terpotong atau tidak kelihatan.
+ */
+export const fbEmbedUrl = (url: string, width?: number, height?: number) =>
+  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=false&allowfullscreen=true` +
+  (width && height ? `&width=${Math.round(width)}&height=${Math.round(height)}` : '');
 
 /** Plugin halaman Facebook: hantaran terkini surau (termasuk live) dipaparkan sendiri oleh Facebook. */
 export const fbPagePluginUrl = (width: number) =>
