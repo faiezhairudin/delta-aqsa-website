@@ -113,3 +113,26 @@ export const broadcasts = sqliteTable('broadcasts', {
   hidden: integer('hidden').notNull().default(0),
   createdAt: text('created_at').notNull(),
 });
+
+/**
+ * Senarai rasmi ahli kariah Surau Ar-Rawdhah (dari senarai surau, bukan borang laman web).
+ * Berasingan daripada `members` kerana ramai ahli keluarga berkongsi satu nombor,
+ * tiada alamat, dan mereka tidak mendaftar sendiri melalui borang.
+ */
+export const surauKariah = sqliteTable('surau_kariah', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Nombor giliran dalam senarai asal surau. */
+  listNo: integer('list_no'),
+  name: text('name').notNull(),
+  /** Format 60xxxxxxxxx (untuk WhatsApp), atau null jika nombor asal tidak sah. */
+  phone: text('phone'),
+  /** Nombor kedua jika ada. */
+  phoneAlt: text('phone_alt'),
+  /** Nombor seperti tertulis dalam senarai asal. */
+  phoneRaw: text('phone_raw').notNull().default(''),
+  /** Nota admin, contoh "Semak nombor telefon". */
+  note: text('note').notNull().default(''),
+  /** Dari mana data ini, contoh "Senarai surau (Dis 2026)". */
+  source: text('source').notNull().default(''),
+  createdAt: text('created_at').notNull(),
+});

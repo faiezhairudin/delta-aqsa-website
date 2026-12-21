@@ -16,6 +16,19 @@ export interface Member {
   refVisits: number;
 }
 
+/** Satu orang dalam senarai rasmi ahli kariah surau (bukan daftar sendiri melalui borang). */
+export interface SurauKariah {
+  id: number;
+  listNo: number | null;
+  name: string;
+  /** Format 60xxxxxxxxx, atau null jika nombor asal tidak sah. */
+  phone: string | null;
+  phoneAlt: string | null;
+  /** Nombor seperti tertulis dalam senarai asal. */
+  phoneRaw: string;
+  note: string;
+}
+
 /** Satu baris Papan Juara Kongsi di laman utama: nama pendek sahaja (PDPA). */
 export interface LeaderRow {
   name: string;
