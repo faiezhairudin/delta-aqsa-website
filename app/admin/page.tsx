@@ -7,6 +7,7 @@ import { loadKariah } from '../../src/server/kariah';
 import { loadGaleri } from '../../src/server/galeri';
 import { loadKelasDibuka } from '../../src/server/kelasDibuka';
 import { loadSiaran } from '../../src/server/siaran';
+import { loadSurauKariah } from '../../src/server/surauKariah';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,12 +58,13 @@ export default async function AdminPage() {
     );
   }
 
-  const [timetable, kariah, galeri, kelasDibuka, siaran] = await Promise.all([
+  const [timetable, kariah, galeri, kelasDibuka, siaran, surauKariah] = await Promise.all([
     loadTimetable(),
     loadKariah(),
     loadGaleri(),
     loadKelasDibuka(),
     loadSiaran(),
+    loadSurauKariah(),
   ]);
-  return <AdminDashboard timetable={timetable} kariah={kariah} galeri={galeri} kelasDibuka={kelasDibuka} siaran={siaran} userName={user.name ?? user.email} />;
+  return <AdminDashboard timetable={timetable} kariah={kariah} galeri={galeri} kelasDibuka={kelasDibuka} siaran={siaran} surauKariah={surauKariah} userName={user.name ?? user.email} />;
 }

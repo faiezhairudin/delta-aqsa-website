@@ -12,6 +12,8 @@ import { KelasDibukaPanel } from './KelasDibukaPanel';
 import type { KelasDibukaData } from '../../server/kelasDibuka';
 import { SiaranPanel } from './SiaranPanel';
 import type { SiaranData } from '../../server/siaran';
+import { SenaraiSurauSection } from './SenaraiSurauSection';
+import type { SurauKariahData } from '../../server/surauKariah';
 
 type Tab = 'siaran' | 'ahli' | 'pengumuman' | 'kelas' | 'juara' | 'galeri' | 'jadual';
 
@@ -31,8 +33,9 @@ export const AdminDashboard: React.FC<{
   galeri: GaleriData;
   kelasDibuka: KelasDibukaData;
   siaran: SiaranData;
+  surauKariah: SurauKariahData;
   userName: string;
-}> = ({ timetable, kariah, galeri, kelasDibuka, siaran, userName }) => {
+}> = ({ timetable, kariah, galeri, kelasDibuka, siaran, surauKariah, userName }) => {
   const [tab, setTab] = useState<Tab>('siaran');
 
   return (
@@ -73,6 +76,9 @@ export const AdminDashboard: React.FC<{
         {/* Semua panel kekal dimuatkan supaya data tidak hilang bila tukar tab. */}
         <div className={tab === 'ahli' || tab === 'pengumuman' ? '' : 'hidden'}>
           <KariahPanel initial={kariah} view={tab === 'pengumuman' ? 'pengumuman' : 'ahli'} />
+        </div>
+        <div className={tab === 'ahli' ? '' : 'hidden'}>
+          <SenaraiSurauSection data={surauKariah} />
         </div>
         <div className={tab === 'siaran' ? '' : 'hidden'}>
           <SiaranPanel initial={siaran} />
