@@ -35,9 +35,13 @@ export function siaranStatus(b: Broadcast | null, now: Date): SiaranStatus {
   return myDateKey(started) === myDateKey(now) ? 'today' : 'last';
 }
 
-/** Pautan pemain video Facebook untuk iframe. */
-export const fbEmbedUrl = (url: string) =>
-  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=false&allowfullscreen=true`;
+/**
+ * Pautan pemain video Facebook untuk iframe. Lebar dan tinggi mesti sama dengan saiz iframe:
+ * tanpa itu Facebook lukis pemain 500px lebar, jadi di telefon video terpotong atau tidak kelihatan.
+ */
+export const fbEmbedUrl = (url: string, width?: number, height?: number) =>
+  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=false&allowfullscreen=true` +
+  (width && height ? `&width=${Math.round(width)}&height=${Math.round(height)}` : '');
 
 /** Plugin halaman Facebook: hantaran terkini surau (termasuk live) dipaparkan sendiri oleh Facebook. */
 export const fbPagePluginUrl = (width: number) =>
@@ -73,6 +77,12 @@ export function cleanFbUrl(raw: string): string | null {
   if (u.pathname === '/' && !u.search) return null;
   return u.toString();
 }
+
+/** Pautan kongsi pendek (fb.watch, facebook.com/share/...) yang pemain video Facebook tidak boleh buka terus. */
+export const isFbShortLink = (url: string) => /^https:\/\/(fb\.watch\/|www\.facebook\.com\/share\/)/i.test(url);
+
+/** Pautan video penuh yang boleh dibenam (…/videos/ID, watch?v=, reel, live). */
+export const isFbVideoUrl = (url: string) => /\/videos\/|\/watch\/?\?v=|\/reel\/|\/live\//i.test(url);
 
 /** Tarikh + masa ringkas waktu Malaysia, contoh "Isnin, 21 Disember 2026 · 6.45 pagi". */
 export function formatSiaranDate(iso: string) {

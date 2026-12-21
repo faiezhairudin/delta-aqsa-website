@@ -47,8 +47,10 @@ export const SiaranPanel: React.FC<{ initial: SiaranData }> = ({ initial }) => {
     setBusy(true);
     setNotice(null);
     try {
-      setData(await send(body));
-      setNotice({ kind: 'ok', text: ok });
+      const next = await send(body);
+      setData(next);
+      const warning = (next as SiaranData & { warning?: string }).warning;
+      setNotice(warning ? { kind: 'error', text: warning } : { kind: 'ok', text: ok });
       return true;
     } catch (e) {
       setNotice({ kind: 'error', text: (e as Error).message });

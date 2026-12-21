@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   Clock,
@@ -84,6 +84,58 @@ function upcomingClasses(classes: ClassItem[], now: Date, max = 5) {
   return out;
 }
 
+/** Pemain video Facebook yang diukur ikut lebar sebenar bekas (penting untuk telefon). */
+const FbVideo: React.FC<{ broadcast: Broadcast }> = ({ broadcast }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const measure = () => {
+      // clientWidth: tanpa garis sempadan, sama dengan saiz iframe.
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      // Muat semula pemain hanya bila lebar berubah dengan ketara (cth. pusing telefon), bukan setiap skrol.
+      setSize((old) => (old && Math.abs(old.w - w) < 24 ? old : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(measure, 200);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      clearTimeout(timer);
+    };
+  }, [broadcast.vertical]);
+
+  return (
+    <div
+      ref={box}
+      className={`mt-5 overflow-hidden rounded-3xl border border-white/15 bg-black ${
+        broadcast.vertical ? 'mx-auto w-full max-w-[420px] aspect-[9/16]' : 'w-full aspect-video'
+      }`}
+    >
+      {size && (
+        <iframe
+          key={`${broadcast.url}-${size.w}`}
+          title={broadcast.title || `Video kuliah ${SURAU_NAME}`}
+          src={fbEmbedUrl(broadcast.url, size.w, size.h)}
+          width={size.w}
+          height={size.h}
+          className="block w-full h-full border-0"
+          scrolling="no"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      )}
+    </div>
+  );
+};
+
 export const SiaranSurau: React.FC<{
   broadcast: Broadcast | null;
   serverNow: string;
@@ -153,20 +205,7 @@ export const SiaranSurau: React.FC<{
           )}
 
           {broadcast ? (
-            <div
-              className={`mt-5 overflow-hidden rounded-3xl border border-white/15 bg-black ${
-                broadcast.vertical ? 'mx-auto max-w-[420px] aspect-[9/16]' : 'aspect-video'
-              }`}
-            >
-              <iframe
-                key={broadcast.url}
-                title={broadcast.title || `Video kuliah ${SURAU_NAME}`}
-                src={fbEmbedUrl(broadcast.url)}
-                className="w-full h-full border-0"
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
+            <FbVideo broadcast={broadcast} />
           ) : (
             <div className="mt-5 rounded-3xl border border-white/15 bg-white/[0.04] p-8 text-center">
               <Radio className="mx-auto w-10 h-10 text-gold" aria-hidden />
@@ -175,13 +214,21 @@ export const SiaranSurau: React.FC<{
             </div>
           )}
 
+          {broadcast && (
+            <p className="mt-3 text-sm text-white/60">
+              Tiada bunyi? Tekan ikon pembesar suara pada video. Kalau video tersekat di telefon, tekan{' '}
+              <b className="text-white/80">Tonton di aplikasi Facebook</b>.
+            </p>
+          )}
+
           <div className="mt-5 flex flex-col sm:flex-row flex-wrap gap-3">
-            {status === 'live' && broadcast ? (
+            {broadcast && (
               <a href={broadcast.url} target="_blank" rel="noopener noreferrer" className={goldBtn}>
                 <ExternalLink className="w-4 h-4" aria-hidden /> Tonton di aplikasi Facebook
               </a>
-            ) : (
-              <a href={SURAU_FB_URL} target="_blank" rel="noopener noreferrer" className={goldBtn}>
+            )}
+            {status !== 'live' && (
+              <a href={SURAU_FB_URL} target="_blank" rel="noopener noreferrer" className={broadcast ? ghostBtn : goldBtn}>
                 <Facebook className="w-4 h-4" aria-hidden /> Buka Facebook Surau
               </a>
             )}
