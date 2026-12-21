@@ -116,14 +116,53 @@ async function load(today: string): Promise<SolatResponse> {
 }
 
 /** Waktu solat zon SGR01 untuk hari ini dan dua hari berikutnya. */
+/** Cache Cloudflare (dikongsi semua pekerja di lokasi yang sama), supaya JAKIM tidak dipanggil bila pekerja baru bermula. */
+const edgeCache = (): Cache | null => {
+  try {
+    return (globalThis.caches as unknown as { default?: Cache } | undefined)?.default ?? null;
+  } catch {
+    return null;
+  }
+};
+const edgeKey = (today: string) => new Request(`https://cache.internal/waktu-solat/${SOLAT_ZONE}/${today}`);
+
+async function readEdge(today: string): Promise<SolatResponse | null> {
+  try {
+    const hit = await edgeCache()?.match(edgeKey(today));
+    return hit ? ((await hit.json()) as SolatResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeEdge(today: string, body: SolatResponse) {
+  try {
+    await edgeCache()?.put(
+      edgeKey(today),
+      new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' } }),
+    );
+  } catch {
+    // Cache tidak tersedia: abaikan.
+  }
+}
+
 export async function GET() {
   const today = myDateKey();
   if (!cache || cache.key !== today || Date.now() - cache.at > CACHE_MS) {
+    const fromEdge = await readEdge(today);
+    if (fromEdge) {
+      cache = { key: today, at: Date.now(), body: fromEdge };
+      return json(fromEdge);
+    }
     const body = await load(today);
+    if (body.source !== 'anggaran') await writeEdge(today, body);
     // Kiraan anggaran tidak disimpan lama supaya sumber rasmi dicuba semula.
     cache = { key: today, at: body.source === 'anggaran' ? Date.now() - CACHE_MS + 10 * 60 * 1000 : Date.now(), body };
   }
-  return new Response(JSON.stringify(cache.body), {
+  return json(cache.body);
+}
+
+const json = (body: SolatResponse) =>
+  new Response(JSON.stringify(body), {
     headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=1800' },
   });
-}

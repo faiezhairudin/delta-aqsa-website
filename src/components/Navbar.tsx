@@ -26,7 +26,7 @@ export const Navbar: React.FC<{ current: PageId }> = ({ current }) => {
               role="img"
               aria-label="Logo DELTA AQ SAR"
               className="block w-full h-full bg-no-repeat bg-[length:250%] bg-[position:50%_27%]"
-              style={{ backgroundImage: 'url(/delta-aq-sar-logo.jpeg)' }}
+              style={{ backgroundImage: 'url(/delta-aq-sar-logo-kecil.webp)' }}
             />
           </span>
           <span className="font-black tracking-tight text-white text-base sm:text-lg leading-none">

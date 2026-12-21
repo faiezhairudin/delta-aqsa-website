@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+// Fon disimpan sendiri (bukan Google Fonts) supaya teks tidak menunggu pelayan luar.
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/outfit/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -6,8 +9,8 @@ export const metadata: Metadata = {
   description:
     "Infak bulanan untuk kelas Al-Quran DELTA AQ SAR di Surau Ar-Rawdhah, Shah Alam. Jadual kelas Talaqqi, Tahsin, Hafazan dan Bahasa Arab, dengan pendaftaran melalui WhatsApp.",
   icons: {
-    icon: "/delta-aq-sar-logo.jpeg",
-    shortcut: "/delta-aq-sar-logo.jpeg",
+    icon: "/favicon-96.png",
+    shortcut: "/favicon-96.png",
   },
   openGraph: {
     type: "website",

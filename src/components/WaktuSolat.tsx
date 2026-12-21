@@ -49,6 +49,25 @@ function currentPrayer(day: SolatDay, now: Date): PrayerKey | null {
  * Waktu solat hari ini (zon JAKIM SGR01) dengan kiraan ke waktu seterusnya,
  * dan kiraan hari ke Ramadan serta tarikh-tarikh penting. Dikira di pelayar supaya sentiasa terkini.
  */
+const SAVED_KEY = 'waktu-solat';
+
+function readSaved(todayKey: string): SolatResponse | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null') as SolatResponse | null;
+    return d && Array.isArray(d.days) && d.days[0]?.date === todayKey ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveForToday(d: SolatResponse) {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(d));
+  } catch {
+    // Storan penuh atau disekat: abaikan.
+  }
+}
+
 export const WaktuSolat: React.FC = () => {
   const [now, setNow] = useState<Date | null>(null);
   const [data, setData] = useState<SolatResponse | null>(null);
@@ -65,12 +84,19 @@ export const WaktuSolat: React.FC = () => {
   useEffect(() => {
     if (!todayKey) return;
     let cancelled = false;
+    // Waktu solat yang sudah diambil hari ini disimpan dalam pelayar, jadi lawatan seterusnya terus papar tanpa menunggu.
+    const saved = readSaved(todayKey);
+    if (saved) {
+      setData(saved);
+      return;
+    }
     fetch('/api/waktu-solat')
       .then((r) => (r.ok ? (r.json() as Promise<SolatResponse>) : Promise.reject(r.status)))
       .then((d) => {
         if (cancelled) return;
         if (!Array.isArray(d.days) || !d.days.some((day) => day.date === todayKey)) throw new Error('tarikh lama');
         setData(d);
+        if (d.source !== 'anggaran') saveForToday(d);
       })
       .catch(() => {
         if (cancelled) return;

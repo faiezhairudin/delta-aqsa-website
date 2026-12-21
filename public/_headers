@@ -1,0 +1,13 @@
+# Fail JS/CSS dalam /assets/ ada cap jari dalam nama (berubah setiap build), jadi selamat disimpan lama oleh pelayar.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Gambar & logo: simpan sehari, semak semula selepas itu.
+/*.webp
+  Cache-Control: public, max-age=86400
+/*.png
+  Cache-Control: public, max-age=86400
+/*.jpg
+  Cache-Control: public, max-age=86400
+/*.jpeg
+  Cache-Control: public, max-age=86400

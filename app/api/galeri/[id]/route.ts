@@ -22,8 +22,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return new Response(bytes, {
     headers: {
       'content-type': row.mime,
-      // Setiap permintaan perlu menyemak sama ada gambar masih diterbitkan.
-      'cache-control': 'no-store',
+      // Gambar tidak pernah ditukar (muat naik baru = nombor baru), jadi pelayar pelawat boleh simpan sehari.
+      // "private": tiada salinan di CDN, supaya gambar yang dipadam (cth. ibu bapa tarik balik izin) tidak terus tersebar.
+      'cache-control': 'private, max-age=86400',
     },
   });
 }
