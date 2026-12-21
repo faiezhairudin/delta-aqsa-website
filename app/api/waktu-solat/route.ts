@@ -7,6 +7,7 @@ const DAYS_AHEAD = 3;
 const MONTHS: Record<string, string> = {
   jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
   jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+  mac: '03', mei: '05', ogo: '08', okt: '10', dis: '12',
 };
 
 /** Simpanan sementara dalam memori pekerja, supaya JAKIM tidak dipanggil setiap kali laman dibuka. */
@@ -42,9 +43,10 @@ async function fromJakim(): Promise<SolatDay[]> {
   const rows = Array.isArray(data.prayerTime) ? (data.prayerTime as Record<string, unknown>[]) : [];
   return rows
     .map((r) => {
-      // date: "21-Dec-2026"
+      // e-Solat returns both "21-Dis-2026" and "21-Dec-2026".
       const m = String(r.date ?? '').match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
-      const date = m ? `${m[3]}-${MONTHS[m[2].toLowerCase()]}-${m[1].padStart(2, '0')}` : '';
+      const month = m && MONTHS[m[2].toLowerCase()];
+      const date = m && month ? `${m[3]}-${month}-${m[1].padStart(2, '0')}` : '';
       return {
         date,
         hijri: typeof r.hijri === 'string' ? r.hijri : undefined,
