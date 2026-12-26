@@ -6,7 +6,7 @@
  * - azan-subuh.mp3: azan Subuh (ada "as-solatu khairum minan-naum") di Masjid Malmö, rakaman Besim Azemi.
  * selawat.mp3: rakaman yang diberi Faiz (Dis 2026) untuk peringatan tahajud.
  */
-import type { TahajudIsi, WaktuAmalan } from './amalan';
+import type { WaktuAmalan } from './amalan';
 
 const SRC = { biasa: '/audio/azan.mp3', subuh: '/audio/azan-subuh.mp3', selawat: '/audio/selawat.mp3' };
 export type JenisAudio = keyof typeof SRC;
@@ -22,10 +22,9 @@ export const KREDIT_AZAN: Partial<Record<JenisAudio, { teks: string; url: string
   },
 };
 
-export const jenisAzan = (waktu: WaktuAmalan): JenisAudio => (waktu === 'subuh' ? 'subuh' : 'biasa');
-/** Audio untuk pilihan tahajud; zikir belum ada rakaman. */
-export const audioTahajud = (isi: TahajudIsi): JenisAudio | null =>
-  isi === 'azan' ? 'biasa' : isi === 'selawat' ? 'selawat' : null;
+/** Audio untuk setiap waktu: azan, atau selawat untuk tahajud. */
+export const jenisAudio = (waktu: WaktuAmalan): JenisAudio =>
+  waktu === 'tahajud' ? 'selawat' : waktu === 'subuh' ? 'subuh' : 'biasa';
 
 /** Klip senyap pendek: dimainkan dalam klik supaya iPhone benarkan pemain yang sama berbunyi selepas itu. */
 const SENYAP =
@@ -35,6 +34,7 @@ export type StatusAzan = 'senyap' | 'memuat' | 'main';
 
 let el: HTMLAudioElement | null = null;
 let status: StatusAzan = 'senyap';
+let jenisSemasa: JenisAudio | null = null;
 let giliran = 0;
 const pendengar = new Set<() => void>();
 const blobs = new Map<string, string>();
@@ -43,7 +43,8 @@ const setStatus = (s: StatusAzan) => {
   status = s;
   pendengar.forEach((f) => f());
 };
-export const statusAzan = () => status;
+/** Status untuk satu jenis audio (butang lain kekal "Dengar" bila audio lain sedang main). */
+export const statusAzan = (jenis: JenisAudio): StatusAzan => (jenis === jenisSemasa ? status : 'senyap');
 export const pantauAzan = (f: () => void) => {
   pendengar.add(f);
   return () => {
@@ -78,6 +79,7 @@ export async function mainAzan(jenis: JenisAudio): Promise<boolean> {
   const src = SRC[jenis];
   bukaKunciAzan();
   const ini = ++giliran;
+  jenisSemasa = jenis;
   setStatus('memuat');
   try {
     // Dimuat penuh dahulu: Safari enggan main terus dari pelayan yang tidak menyokong permintaan separa (Range).

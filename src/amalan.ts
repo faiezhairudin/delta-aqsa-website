@@ -224,31 +224,19 @@ export function amalanFor(waktu: WaktuAmalan, dateKey: string): Amalan {
 
 export const TAHAJUD_MASA = ['04:30', '05:00'] as const;
 export type TahajudMasa = (typeof TAHAJUD_MASA)[number];
-export const TAHAJUD_ISI = ['zikir', 'selawat', 'azan'] as const;
-export type TahajudIsi = (typeof TAHAJUD_ISI)[number];
-
 /** Pilihan tahajud pengguna. masa kosong = tidak mahu peringatan tahajud. */
-export type TahajudPilihan = { masa: TahajudMasa | ''; isi: TahajudIsi };
-export const TAHAJUD_ASAL: TahajudPilihan = { masa: '', isi: 'zikir' };
+export type TahajudPilihan = { masa: TahajudMasa | '' };
+export const TAHAJUD_ASAL: TahajudPilihan = { masa: '' };
 
 export function parseTahajud(value: unknown): TahajudPilihan | null {
-  const v = value as Partial<TahajudPilihan> | null | undefined;
-  if (!v || typeof v !== 'object') return null;
-  if (v.masa !== '' && !TAHAJUD_MASA.includes(v.masa as TahajudMasa)) return null;
-  if (!TAHAJUD_ISI.includes(v.isi as TahajudIsi)) return null;
-  return { masa: v.masa as TahajudPilihan['masa'], isi: v.isi as TahajudIsi };
+  const masa = (value as Partial<TahajudPilihan> | null | undefined)?.masa;
+  return masa === '' || TAHAJUD_MASA.includes(masa as TahajudMasa) ? { masa: masa as TahajudPilihan['masa'] } : null;
 }
 
-/** Bacaan yang dipaparkan bila pengguna pilih zikir atau selawat. */
-export const BACAAN: Record<'zikir' | 'selawat', { rumi: string; arab: string }> = {
-  zikir: {
-    rumi: 'Subhanallah, walhamdulillah, wala ilaha illallah, wallahu akbar',
-    arab: 'سُبْحَانَ اللهِ، وَالْحَمْدُ لِلهِ، وَلَا إِلٰهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ',
-  },
-  selawat: {
-    rumi: 'Allahumma Solli ‘Ala Sayyidina Muhammadin ‘Abdika Wa Rasulikan-Nabiyyil Ummiyyi Wa ‘Ala Alihi Wa Sahbihi Wa Sallim Allah',
-    arab: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ، الله',
-  },
+/** Selawat yang dimainkan (public/audio/selawat.mp3) dan dipaparkan untuk peringatan tahajud. */
+export const SELAWAT = {
+  rumi: 'Allahumma Solli ‘Ala Sayyidina Muhammadin ‘Abdika Wa Rasulikan-Nabiyyil Ummiyyi Wa ‘Ala Alihi Wa Sahbihi Wa Sallim Allah',
+  arab: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ، الله',
 };
 
 // ---------- Isi notifikasi ----------
@@ -264,9 +252,9 @@ export const notisSolat = (waktu: Exclude<WaktuAmalan, 'tahajud'>, label: string
   tag: 'waktu-solat',
 });
 
-export const notisTahajud = (isi: TahajudIsi, masa: string, dateKey: string): Notis => ({
+export const notisTahajud = (masa: string, dateKey: string): Notis => ({
   title: `Jom bangun tahajud, ${masa}`,
-  body: `${isi === 'zikir' ? '' : `Tekan untuk dengar ${isi}.\n`}${isi === 'azan' ? '' : `${BACAAN[isi].rumi}.\n`}${petik(amalanFor('tahajud', dateKey))}`,
-  url: `/waktu-solat?main=tahajud&isi=${isi}`,
+  body: `Tekan untuk dengar selawat.\n${SELAWAT.rumi}.\n${petik(amalanFor('tahajud', dateKey))}`,
+  url: '/waktu-solat?main=tahajud',
   tag: 'tahajud',
 });

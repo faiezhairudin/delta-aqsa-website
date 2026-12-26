@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AmalanWaktu } from './AmalanWaktu';
 import { PeringatanSolat } from './PeringatanSolat';
 import { notisSolat, notisTahajud } from '../amalan';
-import { audioTahajud, jenisAzan } from '../azan';
+import { jenisAudio } from '../azan';
 import { alertNow, getTahajud, isOn as peringatanOn } from '../peringatan';
 import { ArrowRight, CalendarHeart, Clock, Compass, Moon } from 'lucide-react';
 import {
@@ -140,16 +140,13 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
       for (const p of PRAYERS) {
         if (p.key === 'syuruk') continue;
         const at = atMyTime(day.date, day[p.key]);
-        if (baruMasuk(at)) void alertNow(notisSolat(p.key, p.label, formatSolatTime(day[p.key]), day.date), jenisAzan(p.key));
+        if (baruMasuk(at)) void alertNow(notisSolat(p.key, p.label, formatSolatTime(day[p.key]), day.date), jenisAudio(p.key));
       }
     }
     const tahajud = getTahajud();
     const hariIni = myDateKey(now);
     if (tahajud.masa && baruMasuk(atMyTime(hariIni, tahajud.masa))) {
-      void alertNow(
-        notisTahajud(tahajud.isi, formatSolatTime(tahajud.masa), hariIni),
-        audioTahajud(tahajud.isi),
-      );
+      void alertNow(notisTahajud(formatSolatTime(tahajud.masa), hariIni), jenisAudio('tahajud'));
     }
   }, [now, data]);
 

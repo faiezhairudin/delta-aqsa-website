@@ -193,10 +193,9 @@ export function playChime() {
   });
 }
 
-/** Notifikasi + bunyi (azan, selawat atau loceng) bila laman sedang dibuka dan waktu baru masuk. */
-export async function alertNow(notis: Notis, audio: JenisAudio | null) {
-  if (audio) void mainAzan(audio).then((ok) => !ok && playChime());
-  else playChime();
+/** Notifikasi + bunyi (azan atau selawat; loceng jika disekat) bila laman sedang dibuka dan waktu baru masuk. */
+export async function alertNow(notis: Notis, audio: JenisAudio) {
+  void mainAzan(audio).then((ok) => !ok && playChime());
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     await reg?.showNotification(notis.title, {
