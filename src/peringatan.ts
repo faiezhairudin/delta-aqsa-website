@@ -4,8 +4,9 @@
  * ditutup telefon guna bunyi notifikasi biasa dan azan dimainkan selepas notifikasi ditekan.
  */
 import { TAHAJUD_ASAL, parseTahajud } from './amalan';
-import type { Notis, TahajudPilihan, WaktuAmalan } from './amalan';
+import type { Notis, TahajudPilihan } from './amalan';
 import { bukaKunciAzan, mainAzan } from './azan';
+import type { JenisAudio } from './azan';
 
 const FLAG = 'peringatan-solat';
 const TAHAJUD_KEY = 'peringatan-tahajud';
@@ -192,9 +193,9 @@ export function playChime() {
   });
 }
 
-/** Notifikasi + bunyi (azan penuh atau loceng) bila laman sedang dibuka dan waktu baru masuk. */
-export async function alertNow(notis: Notis, azan: WaktuAmalan | null) {
-  if (azan) void mainAzan(azan).then((ok) => !ok && playChime());
+/** Notifikasi + bunyi (azan, selawat atau loceng) bila laman sedang dibuka dan waktu baru masuk. */
+export async function alertNow(notis: Notis, audio: JenisAudio | null) {
+  if (audio) void mainAzan(audio).then((ok) => !ok && playChime());
   else playChime();
   try {
     const reg = await navigator.serviceWorker?.getRegistration();

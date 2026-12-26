@@ -1,15 +1,17 @@
 /**
- * Pemain audio azan (satu untuk seluruh laman).
+ * Pemain audio azan dan selawat (satu untuk seluruh laman).
  *
- * Sumber audio (kedua-duanya CC BY 3.0, daripada Wikimedia Commons; kredit dipaparkan di kad amalan):
+ * Sumber azan (kedua-duanya CC BY 3.0, daripada Wikimedia Commons; kredit dipaparkan di kad amalan):
  * - azan.mp3: azan di Masjid Nabawi, rakaman ejaz215.
  * - azan-subuh.mp3: azan Subuh (ada "as-solatu khairum minan-naum") di Masjid Malmö, rakaman Besim Azemi.
+ * selawat.mp3: rakaman yang diberi Faiz (Dis 2026) untuk peringatan tahajud.
  */
-import type { WaktuAmalan } from './amalan';
+import type { TahajudIsi, WaktuAmalan } from './amalan';
 
-const SRC = { biasa: '/audio/azan.mp3', subuh: '/audio/azan-subuh.mp3' };
+const SRC = { biasa: '/audio/azan.mp3', subuh: '/audio/azan-subuh.mp3', selawat: '/audio/selawat.mp3' };
+export type JenisAudio = keyof typeof SRC;
 
-export const KREDIT_AZAN = {
+export const KREDIT_AZAN: Partial<Record<JenisAudio, { teks: string; url: string }>> = {
   biasa: {
     teks: 'Azan Masjid Nabawi, rakaman ejaz215 (CC BY 3.0)',
     url: 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',
@@ -20,7 +22,10 @@ export const KREDIT_AZAN = {
   },
 };
 
-export const jenisAzan = (waktu: WaktuAmalan) => (waktu === 'subuh' ? 'subuh' : 'biasa');
+export const jenisAzan = (waktu: WaktuAmalan): JenisAudio => (waktu === 'subuh' ? 'subuh' : 'biasa');
+/** Audio untuk pilihan tahajud; zikir belum ada rakaman. */
+export const audioTahajud = (isi: TahajudIsi): JenisAudio | null =>
+  isi === 'azan' ? 'biasa' : isi === 'selawat' ? 'selawat' : null;
 
 /** Klip senyap pendek: dimainkan dalam klik supaya iPhone benarkan pemain yang sama berbunyi selepas itu. */
 const SENYAP =
@@ -68,9 +73,9 @@ export function bukaKunciAzan() {
   void a.play().catch(() => undefined);
 }
 
-/** Mainkan azan penuh. Pulangkan false jika pelayar menyekat bunyi (pengguna perlu tekan butang). */
-export async function mainAzan(waktu: WaktuAmalan): Promise<boolean> {
-  const src = SRC[jenisAzan(waktu)];
+/** Mainkan azan atau selawat penuh. Pulangkan false jika pelayar menyekat bunyi (pengguna perlu tekan butang). */
+export async function mainAzan(jenis: JenisAudio): Promise<boolean> {
+  const src = SRC[jenis];
   bukaKunciAzan();
   const ini = ++giliran;
   setStatus('memuat');
@@ -91,7 +96,7 @@ export async function mainAzan(waktu: WaktuAmalan): Promise<boolean> {
     return true;
   } catch (error) {
     if (ini !== giliran) return true;
-    console.warn('Azan tidak dapat dimainkan', error);
+    console.warn('Audio tidak dapat dimainkan', error);
     setStatus('senyap');
     return false;
   }

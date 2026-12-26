@@ -246,8 +246,8 @@ export const BACAAN: Record<'zikir' | 'selawat', { rumi: string; arab: string }>
     arab: 'سُبْحَانَ اللهِ، وَالْحَمْدُ لِلهِ، وَلَا إِلٰهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ',
   },
   selawat: {
-    rumi: 'Allahumma solli wa sallim ‘ala nabiyyina Muhammad',
-    arab: 'اللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+    rumi: 'Allahumma solli ‘ala sayyidina Muhammadin ‘abdika wa rasulikan-nabiyyil ummiyyi wa ‘ala alihi wa sahbihi wa sallim',
+    arab: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ',
   },
 };
 
@@ -266,7 +266,7 @@ export const notisSolat = (waktu: Exclude<WaktuAmalan, 'tahajud'>, label: string
 
 export const notisTahajud = (isi: TahajudIsi, masa: string, dateKey: string): Notis => ({
   title: `Jom bangun tahajud, ${masa}`,
-  body: `${isi === 'azan' ? 'Tekan untuk dengar azan.' : `${BACAAN[isi].rumi}.`}\n${petik(amalanFor('tahajud', dateKey))}`,
+  body: `${isi === 'zikir' ? '' : `Tekan untuk dengar ${isi}.\n`}${isi === 'azan' ? '' : `${BACAAN[isi].rumi}.\n`}${petik(amalanFor('tahajud', dateKey))}`,
   url: `/waktu-solat?main=tahajud&isi=${isi}`,
   tag: 'tahajud',
 });
