@@ -246,8 +246,8 @@ export const BACAAN: Record<'zikir' | 'selawat', { rumi: string; arab: string }>
     arab: 'سُبْحَانَ اللهِ، وَالْحَمْدُ لِلهِ، وَلَا إِلٰهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ',
   },
   selawat: {
-    rumi: 'Allahumma solli ‘ala sayyidina Muhammadin ‘abdika wa rasulikan-nabiyyil ummiyyi wa ‘ala alihi wa sahbihi wa sallim',
-    arab: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ',
+    rumi: 'Allahumma Solli ‘Ala Sayyidina Muhammadin ‘Abdika Wa Rasulikan-Nabiyyil Ummiyyi Wa ‘Ala Alihi Wa Sahbihi Wa Sallim Allah',
+    arab: 'اللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ، الله',
   },
 };
 
