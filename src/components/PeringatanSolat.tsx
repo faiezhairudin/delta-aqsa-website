@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, Moon, Share, X } from 'lucide-react';
 import { TAHAJUD_ASAL } from '../amalan';
-import type { TahajudIsi, TahajudPilihan } from '../amalan';
-import { audioTahajud, hentiAzan, mainAzan } from '../azan';
+import type { TahajudPilihan } from '../amalan';
+import { hentiAzan, mainAzan } from '../azan';
 import { ButangAzan } from './AmalanWaktu';
 import { disable, enable, getTahajud, hasActiveSubscription, isOn, playChime, setTahajud, support } from '../peringatan';
 import type { PeringatanSupport } from '../peringatan';
@@ -14,12 +14,6 @@ const MASA: { value: TahajudPilihan['masa']; label: string }[] = [
   { value: '04:30', label: '4.30 pagi' },
   { value: '05:00', label: '5.00 pagi' },
 ];
-const ISI: { value: TahajudIsi; label: string }[] = [
-  { value: 'zikir', label: 'Zikir' },
-  { value: 'selawat', label: 'Selawat' },
-  { value: 'azan', label: 'Azan' },
-];
-
 function Pilihan<T extends string>({
   legend,
   options,
@@ -54,7 +48,7 @@ function Pilihan<T extends string>({
   );
 }
 
-/** Pilih masa (4.30 / 5.00 pagi) dan isi peringatan tahajud. */
+/** Pilih masa peringatan tahajud (4.30 / 5.00 pagi). Bunyinya sentiasa selawat. */
 const PeringatanTahajud: React.FC = () => {
   const [pilihan, setPilihan] = useState<TahajudPilihan>(TAHAJUD_ASAL);
   const [busy, setBusy] = useState(false);
@@ -71,31 +65,21 @@ const PeringatanTahajud: React.FC = () => {
     if (!ok) setPilihan(lama);
   };
 
-  /** Pilih isi: terus perdengarkan, supaya pengguna tahu bunyi yang akan keluar. */
-  const pilihIsi = (isi: TahajudIsi) => {
-    const audio = audioTahajud(isi);
-    hentiAzan();
-    if (audio) void mainAzan(audio);
-    void tukar({ ...pilihan, isi });
+  /** Pilih masa: terus perdengarkan selawat, supaya pengguna tahu bunyi yang akan keluar. */
+  const pilihMasa = (masa: TahajudPilihan['masa']) => {
+    if (masa) void mainAzan('selawat');
+    else hentiAzan();
+    void tukar({ masa });
   };
-  const audio = audioTahajud(pilihan.isi);
 
   return (
     <div className="mt-3 w-full rounded-2xl border border-white/15 bg-white/[0.04] p-4 space-y-3">
       <p className="inline-flex items-center gap-2 font-bold text-white">
         <Moon className="w-4 h-4 text-gold" aria-hidden /> Peringatan tahajud
       </p>
-      <Pilihan legend="Masa" options={MASA} value={pilihan.masa} disabled={busy} onChange={(masa) => tukar({ ...pilihan, masa })} />
-      {pilihan.masa && (
-        <>
-          <Pilihan legend="Isi" options={ISI} value={pilihan.isi} disabled={busy} onChange={pilihIsi} />
-          {audio ? (
-            <ButangAzan jenis={audio} />
-          ) : (
-            <p className="text-xs text-white/55">Zikir keluar sebagai tulisan sahaja buat masa ini.</p>
-          )}
-        </>
-      )}
+      <p className="text-sm text-white/70">Selawat dimainkan bila notifikasi ditekan, atau terus jika laman ini sedang dibuka.</p>
+      <Pilihan legend="Masa" options={MASA} value={pilihan.masa} disabled={busy} onChange={pilihMasa} />
+      {pilihan.masa && <ButangAzan jenis="selawat" />}
       {gagal && <p className="text-xs text-gold">Tidak dapat simpan. Semak internet dan cuba lagi.</p>}
     </div>
   );

@@ -144,7 +144,7 @@ export const pushSubscriptions = sqliteTable('push_subscriptions', {
   endpoint: text('endpoint').notNull().unique(),
   /** Masa peringatan tahajud: '04:30', '05:00' atau kosong (tidak mahu). */
   tahajud: text('tahajud').notNull().default(''),
-  /** Isi peringatan tahajud: 'zikir', 'selawat' atau 'azan'. */
+  /** Tidak digunakan lagi: tahajud sentiasa selawat (Faiz, 26 Dis 2026). Lajur dikekalkan supaya tiada migrasi. */
   tahajudIsi: text('tahajud_isi').notNull().default('zikir'),
   createdAt: text('created_at').notNull(),
 });

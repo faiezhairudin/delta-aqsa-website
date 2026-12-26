@@ -80,7 +80,7 @@ export async function saveSubscription(endpoint: string, tahajud?: TahajudPiliha
     await insert.values(base).onConflictDoNothing();
     return;
   }
-  const pilihan = { tahajud: tahajud.masa, tahajudIsi: tahajud.isi };
+  const pilihan = { tahajud: tahajud.masa };
   await insert.values({ ...base, ...pilihan }).onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: pilihan });
 }
 
@@ -168,8 +168,8 @@ export async function getNotisSemasa(endpoint: string, now = new Date()): Promis
 
   const db = getDb();
   const [sub] = db ? await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint)) : [];
-  const pilihan = parseTahajud(sub && { masa: sub.tahajud, isi: sub.tahajudIsi });
-  return notisTahajud(pilihan?.isi ?? 'zikir', formatSolatTime(pilihan?.masa || due.masa), dateKey);
+  const pilihan = parseTahajud(sub && { masa: sub.tahajud });
+  return notisTahajud(formatSolatTime(pilihan?.masa || due.masa), dateKey);
 }
 
 /** Had permintaan keluar bagi setiap panggilan (had Cloudflare Workers percuma = 50). */
