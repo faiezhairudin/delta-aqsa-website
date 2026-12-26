@@ -11,7 +11,7 @@ const label = (w: WaktuAmalan) => (w === 'tahajud' ? 'Tahajud' : PRAYERS.find((p
 /** Butang main / henti azan atau selawat. */
 export const ButangAzan: React.FC<{ jenis: JenisAudio; onBlocked?: () => void }> = ({ jenis, onBlocked }) => {
   const nama = jenis === 'selawat' ? 'selawat' : 'azan';
-  const status = useSyncExternalStore(pantauAzan, statusAzan, () => 'senyap' as const);
+  const status = useSyncExternalStore(pantauAzan, () => statusAzan(jenis), () => 'senyap' as const);
   const aktif = status !== 'senyap';
   const Icon = status === 'memuat' ? Loader2 : aktif ? Square : Play;
   return (

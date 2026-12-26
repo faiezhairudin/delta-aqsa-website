@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, Moon, Share, X } from 'lucide-react';
 import { TAHAJUD_ASAL } from '../amalan';
 import type { TahajudIsi, TahajudPilihan } from '../amalan';
+import { audioTahajud, hentiAzan, mainAzan } from '../azan';
+import { ButangAzan } from './AmalanWaktu';
 import { disable, enable, getTahajud, hasActiveSubscription, isOn, playChime, setTahajud, support } from '../peringatan';
 import type { PeringatanSupport } from '../peringatan';
 
@@ -69,6 +71,15 @@ const PeringatanTahajud: React.FC = () => {
     if (!ok) setPilihan(lama);
   };
 
+  /** Pilih isi: terus perdengarkan, supaya pengguna tahu bunyi yang akan keluar. */
+  const pilihIsi = (isi: TahajudIsi) => {
+    const audio = audioTahajud(isi);
+    hentiAzan();
+    if (audio) void mainAzan(audio);
+    void tukar({ ...pilihan, isi });
+  };
+  const audio = audioTahajud(pilihan.isi);
+
   return (
     <div className="mt-3 w-full rounded-2xl border border-white/15 bg-white/[0.04] p-4 space-y-3">
       <p className="inline-flex items-center gap-2 font-bold text-white">
@@ -76,7 +87,14 @@ const PeringatanTahajud: React.FC = () => {
       </p>
       <Pilihan legend="Masa" options={MASA} value={pilihan.masa} disabled={busy} onChange={(masa) => tukar({ ...pilihan, masa })} />
       {pilihan.masa && (
-        <Pilihan legend="Isi" options={ISI} value={pilihan.isi} disabled={busy} onChange={(isi) => tukar({ ...pilihan, isi })} />
+        <>
+          <Pilihan legend="Isi" options={ISI} value={pilihan.isi} disabled={busy} onChange={pilihIsi} />
+          {audio ? (
+            <ButangAzan jenis={audio} />
+          ) : (
+            <p className="text-xs text-white/55">Zikir keluar sebagai tulisan sahaja buat masa ini.</p>
+          )}
+        </>
       )}
       {gagal && <p className="text-xs text-gold">Tidak dapat simpan. Semak internet dan cuba lagi.</p>}
     </div>

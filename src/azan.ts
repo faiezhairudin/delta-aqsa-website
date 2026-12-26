@@ -35,6 +35,7 @@ export type StatusAzan = 'senyap' | 'memuat' | 'main';
 
 let el: HTMLAudioElement | null = null;
 let status: StatusAzan = 'senyap';
+let jenisSemasa: JenisAudio | null = null;
 let giliran = 0;
 const pendengar = new Set<() => void>();
 const blobs = new Map<string, string>();
@@ -43,7 +44,8 @@ const setStatus = (s: StatusAzan) => {
   status = s;
   pendengar.forEach((f) => f());
 };
-export const statusAzan = () => status;
+/** Status untuk satu jenis audio (butang lain kekal "Dengar" bila audio lain sedang main). */
+export const statusAzan = (jenis: JenisAudio): StatusAzan => (jenis === jenisSemasa ? status : 'senyap');
 export const pantauAzan = (f: () => void) => {
   pendengar.add(f);
   return () => {
@@ -78,6 +80,7 @@ export async function mainAzan(jenis: JenisAudio): Promise<boolean> {
   const src = SRC[jenis];
   bukaKunciAzan();
   const ini = ++giliran;
+  jenisSemasa = jenis;
   setStatus('memuat');
   try {
     // Dimuat penuh dahulu: Safari enggan main terus dari pelayan yang tidak menyokong permintaan separa (Range).
