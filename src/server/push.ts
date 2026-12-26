@@ -2,17 +2,19 @@
  * Peringatan masuk waktu solat melalui Web Push.
  *
  * - Push dihantar TANPA isi (tiada data peribadi, tiada penyulitan isi diperlukan). Service worker
- *   (public/sw.js) ambil /api/waktu-solat sendiri untuk tahu waktu mana yang baru masuk.
+ *   (public/sw.js) tanya /api/push/semasa untuk dapatkan isi notifikasi (azan atau tahajud, dan amalannya).
  * - Kunci VAPID dijana sendiri kali pertama dan disimpan dalam jadual settings, jadi tiada rahsia
  *   perlu ditetapkan.
  * - Sesuatu perlu memanggil /api/push/hantar setiap minit (contoh cron-job.org). Panggilan itu
- *   selamat diulang: setiap waktu solat hanya dihantar sekali.
+ *   selamat diulang: setiap waktu solat (dan tahajud) hanya dihantar sekali.
  */
 import { and, asc, eq, gt, inArray, like, lt } from 'drizzle-orm';
 import { getDb } from '../../db';
 import { pushSubscriptions, settings } from '../../db/schema';
 import { CENTRE_EMAIL } from '../data';
-import { PRAYERS, atMyTime, myDateKey } from '../solat';
+import { TAHAJUD_MASA, notisSolat, notisTahajud, parseTahajud } from '../amalan';
+import type { Notis, TahajudPilihan, WaktuAmalan } from '../amalan';
+import { PRAYERS, atMyTime, formatSolatTime, myDateKey } from '../solat';
 import { getWaktuSolat } from './waktuSolat';
 
 /** Hos perkhidmatan push pelayar yang dibenarkan (supaya pelayan tidak menghantar ke alamat sebarangan). */
@@ -68,13 +70,18 @@ export async function getPublicKey(): Promise<string | null> {
   return db ? (await getVapid(db)).publicKey : null;
 }
 
-export async function saveSubscription(endpoint: string) {
+/** tahajud tidak diberi = kekalkan pilihan sedia ada. */
+export async function saveSubscription(endpoint: string, tahajud?: TahajudPilihan | null) {
   const db = getDb();
   if (!db) throw new Error('Pangkalan data tiada');
-  await db
-    .insert(pushSubscriptions)
-    .values({ endpoint, createdAt: new Date().toISOString() })
-    .onConflictDoNothing();
+  const insert = db.insert(pushSubscriptions);
+  const base = { endpoint, createdAt: new Date().toISOString() };
+  if (!tahajud) {
+    await insert.values(base).onConflictDoNothing();
+    return;
+  }
+  const pilihan = { tahajud: tahajud.masa, tahajudIsi: tahajud.isi };
+  await insert.values({ ...base, ...pilihan }).onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: pilihan });
 }
 
 export async function removeSubscription(endpoint: string) {
@@ -128,13 +135,50 @@ async function sendEmptyPush(vapid: Vapid, endpoint: string): Promise<PushOutcom
 
 /** Peringatan dihantar jika waktu masuk dalam tempoh ini (supaya push lewat tidak dihantar berjam kemudian). */
 const SEND_WINDOW_MS = 20 * 60 * 1000;
+/** Service worker masih boleh papar waktu yang masuk dalam tempoh ini (push mungkin lewat sampai). */
+const SHOW_WINDOW_MS = 45 * 60 * 1000;
+
+type BaruMasuk = { key: string; waktu: WaktuAmalan; label: string; masa: string };
+
+/** Waktu solat atau masa tahajud yang paling baru masuk dalam tempoh diberi. */
+async function waktuBaruMasuk(now: Date, windowMs: number): Promise<BaruMasuk | null> {
+  const dateKey = myDateKey(now);
+  const baru = (masa: string) => {
+    const lepas = now.getTime() - atMyTime(dateKey, masa).getTime();
+    return lepas >= 0 && lepas <= windowMs;
+  };
+
+  const today = (await getWaktuSolat()).days.find((d) => d.date === dateKey);
+  if (today) {
+    for (const p of [...PRAYERS].reverse()) {
+      // Syuruk bukan waktu solat.
+      if (p.key !== 'syuruk' && baru(today[p.key])) return { key: p.key, waktu: p.key, label: p.label, masa: today[p.key] };
+    }
+  }
+  const tahajud = [...TAHAJUD_MASA].reverse().find(baru);
+  return tahajud ? { key: `tahajud-${tahajud}`, waktu: 'tahajud', label: 'Tahajud', masa: tahajud } : null;
+}
+
+/** Isi notifikasi untuk pelanggan yang baru menerima push (dipanggil oleh service worker). */
+export async function getNotisSemasa(endpoint: string, now = new Date()): Promise<Notis | null> {
+  const due = await waktuBaruMasuk(now, SHOW_WINDOW_MS);
+  if (!due) return null;
+  const dateKey = myDateKey(now);
+  if (due.waktu !== 'tahajud') return notisSolat(due.waktu, due.label, formatSolatTime(due.masa), dateKey);
+
+  const db = getDb();
+  const [sub] = db ? await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint)) : [];
+  const pilihan = parseTahajud(sub && { masa: sub.tahajud, isi: sub.tahajudIsi });
+  return notisTahajud(pilihan?.isi ?? 'zikir', formatSolatTime(pilihan?.masa || due.masa), dateKey);
+}
+
 /** Had permintaan keluar bagi setiap panggilan (had Cloudflare Workers percuma = 50). */
 const BATCH = 40;
 
 export type SendResult = { prayer: string | null; sent: number; removed: number; remaining: boolean };
 
 /**
- * Semak sama ada waktu solat baru masuk, dan hantar peringatan kepada semua pelanggan.
+ * Semak sama ada waktu solat (atau masa tahajud) baru masuk, dan hantar peringatan kepada pelanggan.
  * Selamat dipanggil berulang kali: kemajuan disimpan dalam settings ("push:YYYY-MM-DD:asar" = id terakhir dihantar).
  */
 export async function sendDuePrayer(now = new Date()): Promise<SendResult> {
@@ -142,17 +186,11 @@ export async function sendDuePrayer(now = new Date()): Promise<SendResult> {
   const none: SendResult = { prayer: null, sent: 0, removed: 0, remaining: false };
   if (!db) return none;
 
-  const data = await getWaktuSolat();
   const todayKey = myDateKey(now);
-  const today = data.days.find((d) => d.date === todayKey);
-  if (!today) return none;
-
-  // Waktu terkini yang sudah masuk (Syuruk bukan waktu solat).
-  const due = PRAYERS.filter((p) => p.key !== 'syuruk')
-    .map((p) => ({ ...p, at: atMyTime(today.date, today[p.key]) }))
-    .filter((p) => p.at <= now && now.getTime() - p.at.getTime() <= SEND_WINDOW_MS)
-    .pop();
+  const due = await waktuBaruMasuk(now, SEND_WINDOW_MS);
   if (!due) return none;
+  // Tahajud hanya untuk yang memilih masa itu; waktu solat untuk semua.
+  const penerima = due.waktu === 'tahajud' ? eq(pushSubscriptions.tahajud, due.masa) : undefined;
 
   // Buang rekod hari-hari lepas.
   await db.delete(settings).where(and(like(settings.key, 'push:%'), lt(settings.key, `push:${todayKey}`)));
@@ -177,7 +215,7 @@ export async function sendDuePrayer(now = new Date()): Promise<SendResult> {
     const subs = await db
       .select()
       .from(pushSubscriptions)
-      .where(gt(pushSubscriptions.id, lastId))
+      .where(and(gt(pushSubscriptions.id, lastId), penerima))
       .orderBy(asc(pushSubscriptions.id))
       .limit(BATCH + 1);
     batch = subs.slice(0, BATCH);

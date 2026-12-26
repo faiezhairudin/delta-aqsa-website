@@ -142,6 +142,10 @@ export const pushSubscriptions = sqliteTable('push_subscriptions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   /** Alamat push yang diberi pelayar (unik bagi setiap pelayar). */
   endpoint: text('endpoint').notNull().unique(),
+  /** Masa peringatan tahajud: '04:30', '05:00' atau kosong (tidak mahu). */
+  tahajud: text('tahajud').notNull().default(''),
+  /** Isi peringatan tahajud: 'zikir', 'selawat' atau 'azan'. */
+  tahajudIsi: text('tahajud_isi').notNull().default('zikir'),
   createdAt: text('created_at').notNull(),
 });
 

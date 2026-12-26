@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 // Fon disimpan sendiri (bukan Google Fonts) supaya teks tidak menunggu pelayan luar.
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/outfit/wght.css";
+// Fon ayat Al-Quran: tanda baris Uthmani tidak dipaparkan betul oleh sesetengah fon telefon. Dimuat bila ada teks Arab sahaja.
+import "@fontsource/amiri-quran/arabic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

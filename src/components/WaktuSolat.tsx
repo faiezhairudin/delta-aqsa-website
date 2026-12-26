@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AmalanWaktu } from './AmalanWaktu';
 import { PeringatanSolat } from './PeringatanSolat';
-import { alertNow, isOn as peringatanOn } from '../peringatan';
+import { notisSolat, notisTahajud } from '../amalan';
+import { alertNow, getTahajud, isOn as peringatanOn } from '../peringatan';
 import { ArrowRight, CalendarHeart, Clock, Compass, Moon } from 'lucide-react';
 import {
   PRAYERS,
@@ -117,24 +119,36 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
   const today = data && todayKey ? data.days.find((d) => d.date === todayKey) ?? null : null;
   const next = data && now ? nextPrayer(data.days, now) : null;
   const current = today && now ? currentPrayer(today, now) : null;
+  // Selepas tengah malam sebelum Subuh masih waktu Isyak; selepas Syuruk kekal amalan Subuh.
+  const waktuAmalan = !today ? null : current === null ? 'isyak' : current === 'syuruk' ? 'subuh' : current;
   const jakimHijri = today?.date === todayKey ? parseHijri(today?.hijri) : null;
   const hijri = jakimHijri ?? (todayKey ? toHijri(todayKey) : null);
   // Tarikh penting ikut takwim JAKIM bila ada, jika tidak ikut kalendar Umm al-Qura pelayar.
   const offset = todayKey ? hijriOffset(todayKey, jakimHijri) : 0;
   const events = useMemo(() => (todayKey ? upcomingEvents(todayKey, offset) : []), [todayKey, offset]);
 
-  // Bila laman dibuka dan peringatan dihidupkan: bunyi + notifikasi tepat bila waktu masuk.
+  // Bila laman dibuka dan peringatan dihidupkan: azan + notifikasi tepat bila waktu masuk.
   const prevNow = useRef<Date | null>(null);
   useEffect(() => {
     const prev = prevNow.current;
     prevNow.current = now;
     if (!prev || !now || !data || !peringatanOn()) return;
+    // Jangan laungkan azan lewat bila telefon baru dibuka semula selepas lama tidur.
+    const baruMasuk = (at: Date) => at > prev && at <= now && now.getTime() - at.getTime() <= 10 * 60 * 1000;
     for (const day of data.days) {
       for (const p of PRAYERS) {
         if (p.key === 'syuruk') continue;
         const at = atMyTime(day.date, day[p.key]);
-        if (at > prev && at <= now) void alertNow(p.label, formatSolatTime(day[p.key]));
+        if (baruMasuk(at)) void alertNow(notisSolat(p.key, p.label, formatSolatTime(day[p.key]), day.date), p.key);
       }
+    }
+    const tahajud = getTahajud();
+    const hariIni = myDateKey(now);
+    if (tahajud.masa && baruMasuk(atMyTime(hariIni, tahajud.masa))) {
+      void alertNow(
+        notisTahajud(tahajud.isi, formatSolatTime(tahajud.masa), hariIni),
+        tahajud.isi === 'azan' ? 'tahajud' : null,
+      );
     }
   }, [now, data]);
 
@@ -206,6 +220,8 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
               );
             })}
           </ul>
+
+          {todayKey && <AmalanWaktu waktu={waktuAmalan} dateKey={todayKey} />}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-white/45">

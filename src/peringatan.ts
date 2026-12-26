@@ -1,9 +1,14 @@
 /**
  * Peringatan masuk waktu solat di pelayar: Web Push (sampai walaupun laman ditutup) dan
- * bunyi loceng bila laman sedang dibuka.
+ * azan bila laman sedang dibuka. Pelayar tidak benarkan push memainkan fail audio sendiri, jadi bila laman
+ * ditutup telefon guna bunyi notifikasi biasa dan azan dimainkan selepas notifikasi ditekan.
  */
+import { TAHAJUD_ASAL, parseTahajud } from './amalan';
+import type { Notis, TahajudPilihan, WaktuAmalan } from './amalan';
+import { bukaKunciAzan, mainAzan } from './azan';
 
 const FLAG = 'peringatan-solat';
+const TAHAJUD_KEY = 'peringatan-tahajud';
 
 export type PeringatanSupport = 'ok' | 'ios-perlu-skrin-utama' | 'tidak-disokong';
 
@@ -43,6 +48,42 @@ const setFlag = (on: boolean) => {
   }
 };
 
+/** Pilihan tahajud yang disimpan di telefon ini (null = belum pernah dipilih). */
+function savedTahajud(): TahajudPilihan | null {
+  try {
+    return parseTahajud(JSON.parse(localStorage.getItem(TAHAJUD_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
+}
+export const getTahajud = () => savedTahajud() ?? TAHAJUD_ASAL;
+
+/** Daftar langganan (dan pilihan tahajud, jika pernah dipilih) di pelayan. */
+async function sendSubscription(endpoint: string) {
+  const res = await fetch('/api/push', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ endpoint, tahajud: savedTahajud() }),
+  });
+  return res.ok;
+}
+
+/** Tukar pilihan tahajud. false = gagal disimpan di pelayan (pilihan lama dikekalkan). */
+export async function setTahajud(pilihan: TahajudPilihan): Promise<boolean> {
+  const lama = localStorage.getItem(TAHAJUD_KEY);
+  try {
+    localStorage.setItem(TAHAJUD_KEY, JSON.stringify(pilihan));
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    if (sub && (await sendSubscription(sub.endpoint))) return true;
+  } catch {
+    /* jatuh ke bawah */
+  }
+  if (lama === null) localStorage.removeItem(TAHAJUD_KEY);
+  else localStorage.setItem(TAHAJUD_KEY, lama);
+  return false;
+}
+
 function keyToBytes(base64url: string) {
   const b64 = (base64url + '='.repeat((4 - (base64url.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -58,6 +99,7 @@ export const registerServiceWorker = () => navigator.serviceWorker.register('/sw
  */
 export async function enable(): Promise<'penuh' | 'laman-sahaja' | 'ditolak'> {
   unlockAudio();
+  bukaKunciAzan();
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return 'ditolak';
   setFlag(true);
@@ -71,12 +113,7 @@ export async function enable(): Promise<'penuh' | 'laman-sahaja' | 'ditolak'> {
     const sub =
       existing ??
       (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
-    const saved = await fetch('/api/push', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ endpoint: sub.endpoint }),
-    });
-    return saved.ok ? 'penuh' : 'laman-sahaja';
+    return (await sendSubscription(sub.endpoint)) ? 'penuh' : 'laman-sahaja';
   } catch (error) {
     console.warn('Langganan push gagal', error);
     return 'laman-sahaja';
@@ -92,12 +129,7 @@ export async function hasActiveSubscription(): Promise<boolean> {
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
     if (!sub) return false;
-    const saved = await fetch('/api/push', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ endpoint: sub.endpoint }),
-    });
-    return saved.ok;
+    return await sendSubscription(sub.endpoint);
   } catch {
     return false;
   }
@@ -160,17 +192,18 @@ export function playChime() {
   });
 }
 
-/** Notifikasi + bunyi bila laman sedang dibuka dan waktu baru masuk. */
-export async function alertNow(label: string, time: string) {
-  playChime();
+/** Notifikasi + bunyi (azan penuh atau loceng) bila laman sedang dibuka dan waktu baru masuk. */
+export async function alertNow(notis: Notis, azan: WaktuAmalan | null) {
+  if (azan) void mainAzan(azan).then((ok) => !ok && playChime());
+  else playChime();
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.showNotification(`Dah masuk waktu ${label}`, {
-      body: `${time} · zon Klang. Jom solat, semoga diterima.`,
+    await reg?.showNotification(notis.title, {
+      body: notis.body,
       icon: '/icon-192.png',
       badge: '/favicon-96.png',
-      tag: 'waktu-solat',
-      data: { url: '/waktu-solat' },
+      tag: notis.tag,
+      data: { url: notis.url },
     });
   } catch {
     /* abaikan */
