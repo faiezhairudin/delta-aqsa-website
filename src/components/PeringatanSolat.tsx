@@ -62,7 +62,11 @@ const PeringatanTahajud: React.FC = () => {
     const ok = await setTahajud(baru);
     setBusy(false);
     setGagal(!ok);
-    if (!ok) setPilihan(lama);
+    if (!ok) {
+      setPilihan(lama);
+      // Butang henti hilang bila pilihan kembali ke Tutup, jadi hentikan contoh selawat juga.
+      if (!lama.masa) hentiAzan();
+    }
   };
 
   /** Pilih masa: terus perdengarkan selawat, supaya pengguna tahu bunyi yang akan keluar. */
@@ -123,6 +127,7 @@ export const PeringatanSolat: React.FC = () => {
 
   const turnOff = async () => {
     setBusy(true);
+    hentiAzan();
     await disable();
     setBusy(false);
     setState('mati');
