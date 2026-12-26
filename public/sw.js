@@ -1,39 +1,19 @@
-/* Service worker DELTA AQ SAR: peringatan masuk waktu solat (Web Push) dan klik notifikasi. */
-
-const PRAYERS = [
-  ['subuh', 'Subuh'],
-  ['zohor', 'Zohor'],
-  ['asar', 'Asar'],
-  ['maghrib', 'Maghrib'],
-  ['isyak', 'Isyak'],
-];
-const MY_OFFSET_MS = 8 * 3600 * 1000;
+/* Service worker DELTA AQ SAR: peringatan azan dan tahajud (Web Push) dan klik notifikasi. */
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
-const myDateKey = (d) => new Date(d.getTime() + MY_OFFSET_MS).toISOString().slice(0, 10);
-const atMyTime = (dateKey, hhmm) => new Date(Date.parse(`${dateKey}T${hhmm}:00Z`) - MY_OFFSET_MS);
-const formatTime = (hhmm) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  const suffix = h < 12 ? 'pagi' : h < 14 ? 'tengah hari' : h < 19 ? 'petang' : 'malam';
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${suffix}`;
-};
-
-/** Waktu solat yang paling baru masuk (dalam 45 minit lepas). */
-async function currentPrayer() {
+/** Isi notifikasi ditentukan pelayan: waktu apa yang baru masuk, amalannya, dan pilihan tahajud telefon ini. */
+async function notisSemasa() {
   try {
-    const res = await fetch('/api/waktu-solat', { cache: 'no-store' });
-    const data = await res.json();
-    const now = new Date();
-    const today = data.days.find((d) => d.date === myDateKey(now));
-    if (!today) return null;
-    let found = null;
-    for (const [key, label] of PRAYERS) {
-      const at = atMyTime(today.date, today[key]);
-      if (at <= now && now - at <= 45 * 60 * 1000) found = { label, time: today[key] };
-    }
-    return found;
+    const sub = await self.registration.pushManager.getSubscription();
+    const res = await fetch('/api/push/semasa', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub && sub.endpoint }),
+      cache: 'no-store',
+    });
+    return res.ok ? (await res.json()).notis : null;
   } catch {
     return null;
   }
@@ -41,17 +21,19 @@ async function currentPrayer() {
 
 self.addEventListener('push', (event) => {
   event.waitUntil(
-    currentPrayer().then((p) =>
-      self.registration.showNotification(p ? `Dah masuk waktu ${p.label}` : 'Dah masuk waktu solat', {
-        body: p ? `${formatTime(p.time)} · zon Klang. Jom solat, semoga diterima.` : 'Zon Klang. Jom solat, semoga diterima.',
+    notisSemasa().then((n) => {
+      // Push mesti sentiasa paparkan notifikasi (syarat pelayar), walaupun isi gagal diambil.
+      const notis = n || { title: 'Peringatan waktu solat', body: 'Tekan untuk lihat waktu solat zon Klang.', url: '/waktu-solat', tag: 'waktu-solat' };
+      return self.registration.showNotification(notis.title, {
+        body: notis.body,
         icon: '/icon-192.png',
         badge: '/favicon-96.png',
-        tag: 'waktu-solat',
+        tag: notis.tag,
         renotify: true,
-        vibrate: [300, 150, 300],
-        data: { url: '/waktu-solat' },
-      }),
-    ),
+        vibrate: [300, 150, 300, 150, 300],
+        data: { url: notis.url },
+      });
+    }),
   );
 });
 

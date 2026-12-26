@@ -1,9 +1,87 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Share, Volume2, X } from 'lucide-react';
-import { disable, enable, hasActiveSubscription, isOn, playChime, support } from '../peringatan';
+import { Bell, BellOff, Moon, Share, X } from 'lucide-react';
+import { TAHAJUD_ASAL } from '../amalan';
+import type { TahajudIsi, TahajudPilihan } from '../amalan';
+import { disable, enable, getTahajud, hasActiveSubscription, isOn, playChime, setTahajud, support } from '../peringatan';
 import type { PeringatanSupport } from '../peringatan';
 
 type State = 'memuat' | 'mati' | 'hidup' | 'laman-sahaja' | 'ditolak';
+
+const MASA: { value: TahajudPilihan['masa']; label: string }[] = [
+  { value: '', label: 'Tutup' },
+  { value: '04:30', label: '4.30 pagi' },
+  { value: '05:00', label: '5.00 pagi' },
+];
+const ISI: { value: TahajudIsi; label: string }[] = [
+  { value: 'zikir', label: 'Zikir' },
+  { value: 'selawat', label: 'Selawat' },
+  { value: 'azan', label: 'Azan' },
+];
+
+function Pilihan<T extends string>({
+  legend,
+  options,
+  value,
+  disabled,
+  onChange,
+}: {
+  legend: string;
+  options: { value: T; label: string }[];
+  value: T;
+  disabled: boolean;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={legend} className="flex flex-wrap items-center gap-2">
+      <span className="w-full text-sm text-white/70">{legend}</span>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          disabled={disabled}
+          onClick={() => onChange(o.value)}
+          className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
+            value === o.value ? 'border-gold bg-gold text-brand-dark' : 'border-white/25 text-white hover:border-white'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Pilih masa (4.30 / 5.00 pagi) dan isi peringatan tahajud. */
+const PeringatanTahajud: React.FC = () => {
+  const [pilihan, setPilihan] = useState<TahajudPilihan>(TAHAJUD_ASAL);
+  const [busy, setBusy] = useState(false);
+  const [gagal, setGagal] = useState(false);
+  useEffect(() => setPilihan(getTahajud()), []);
+
+  const tukar = async (baru: TahajudPilihan) => {
+    const lama = pilihan;
+    setPilihan(baru);
+    setBusy(true);
+    const ok = await setTahajud(baru);
+    setBusy(false);
+    setGagal(!ok);
+    if (!ok) setPilihan(lama);
+  };
+
+  return (
+    <div className="mt-3 w-full rounded-2xl border border-white/15 bg-white/[0.04] p-4 space-y-3">
+      <p className="inline-flex items-center gap-2 font-bold text-white">
+        <Moon className="w-4 h-4 text-gold" aria-hidden /> Peringatan tahajud
+      </p>
+      <Pilihan legend="Masa" options={MASA} value={pilihan.masa} disabled={busy} onChange={(masa) => tukar({ ...pilihan, masa })} />
+      {pilihan.masa && (
+        <Pilihan legend="Isi" options={ISI} value={pilihan.isi} disabled={busy} onChange={(isi) => tukar({ ...pilihan, isi })} />
+      )}
+      {gagal && <p className="text-xs text-gold">Tidak dapat simpan. Semak internet dan cuba lagi.</p>}
+    </div>
+  );
+};
 
 /** Butang "Hidupkan peringatan" masuk waktu solat, dengan panduan iPhone (Tambah ke Skrin Utama). */
 export const PeringatanSolat: React.FC = () => {
@@ -59,19 +137,17 @@ export const PeringatanSolat: React.FC = () => {
           </span>
           <button
             type="button"
-            onClick={playChime}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 hover:border-white px-3 py-2 text-sm font-semibold"
-          >
-            <Volume2 className="w-4 h-4" aria-hidden /> Uji bunyi
-          </button>
-          <button
-            type="button"
             onClick={turnOff}
             disabled={busy}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-white/60 hover:text-white"
           >
             <BellOff className="w-4 h-4" aria-hidden /> Matikan
           </button>
+          <p className="w-full text-xs text-white/55">
+            Bila masuk waktu, telefon berbunyi macam notifikasi biasa. Tekan notifikasi itu untuk dengar azan penuh. Azan
+            berbunyi sendiri jika laman ini sedang dibuka.
+          </p>
+          {state === 'hidup' && <PeringatanTahajud />}
           {state === 'laman-sahaja' && (
             <p className="w-full text-xs text-white/55">
               Buat masa ini peringatan hanya berbunyi bila laman ini sedang dibuka.{' '}
@@ -93,7 +169,7 @@ export const PeringatanSolat: React.FC = () => {
           disabled={busy}
           className="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-[#d9b453] text-brand-dark font-bold px-4 py-2 text-sm transition-colors disabled:opacity-60"
         >
-          <Bell className="w-4 h-4" aria-hidden /> {busy ? 'Sedang hidupkan…' : 'Hidupkan peringatan solat'}
+          <Bell className="w-4 h-4" aria-hidden /> {busy ? 'Sedang hidupkan…' : 'Hidupkan notifikasi azan'}
         </button>
       )}
 
@@ -125,7 +201,7 @@ export const PeringatanSolat: React.FC = () => {
           </li>
           <li>Buka laman dari ikon DELTA AQ SAR di skrin utama.</li>
           <li>
-            Tekan <b>Hidupkan peringatan solat</b> sekali lagi dan benarkan notifikasi.
+            Tekan <b>Hidupkan notifikasi azan</b> sekali lagi dan benarkan notifikasi.
           </li>
         </ol>
         <p className="px-5 pb-5 text-sm text-white/60">Ini syarat Apple: notifikasi laman web hanya untuk laman di skrin utama.</p>

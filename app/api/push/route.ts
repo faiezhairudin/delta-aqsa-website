@@ -1,3 +1,4 @@
+import { parseTahajud } from '../../../src/amalan';
 import { getPublicKey, isValidEndpoint, removeSubscription, saveSubscription } from '../../../src/server/push';
 
 export const dynamic = 'force-dynamic';
@@ -5,12 +6,12 @@ export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-async function readEndpoint(request: Request) {
+async function readBody(request: Request) {
   try {
-    const body = (await request.json()) as { endpoint?: unknown };
-    return isValidEndpoint(body.endpoint) ? body.endpoint : null;
+    const body = (await request.json()) as { endpoint?: unknown; tahajud?: unknown };
+    return { endpoint: isValidEndpoint(body.endpoint) ? body.endpoint : null, tahajud: parseTahajud(body.tahajud) };
   } catch {
-    return null;
+    return { endpoint: null, tahajud: null };
   }
 }
 
@@ -25,12 +26,12 @@ export async function GET() {
   }
 }
 
-/** Simpan langganan peringatan (hanya alamat push pelayar; tiada data peribadi). */
+/** Simpan langganan peringatan (hanya alamat push pelayar dan pilihan tahajud; tiada data peribadi). */
 export async function POST(request: Request) {
-  const endpoint = await readEndpoint(request);
+  const { endpoint, tahajud } = await readBody(request);
   if (!endpoint) return json({ error: 'Alamat push tidak sah.' }, 400);
   try {
-    await saveSubscription(endpoint);
+    await saveSubscription(endpoint, tahajud);
     return json({ ok: true });
   } catch (error) {
     console.error('Gagal simpan langganan push', error);
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
 
 /** Matikan peringatan. */
 export async function DELETE(request: Request) {
-  const endpoint = await readEndpoint(request);
+  const { endpoint } = await readBody(request);
   if (endpoint) await removeSubscription(endpoint).catch((error) => console.error('Gagal buang langganan', error));
   return json({ ok: true });
 }

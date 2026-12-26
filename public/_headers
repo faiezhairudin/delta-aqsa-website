@@ -12,6 +12,10 @@
 /*.jpeg
   Cache-Control: public, max-age=86400
 
+# Audio azan: jarang berubah, simpan seminggu.
+/audio/*
+  Cache-Control: public, max-age=604800
+
 # Service worker mesti sentiasa terkini supaya pembetulan peringatan solat terus sampai.
 /sw.js
   Cache-Control: no-cache
