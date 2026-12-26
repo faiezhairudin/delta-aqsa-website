@@ -208,7 +208,7 @@ export async function sendDuePrayer(now = new Date()): Promise<SendResult> {
     if (ids.length === 0) return { ...none, prayer: due.key };
     const retryIds = ids.slice(0, BATCH);
     if (ids.length > BATCH) await saveRetry(db, retryKey, ids.slice(BATCH));
-    batch = await db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.id, retryIds));
+    batch = await db.select().from(pushSubscriptions).where(and(inArray(pushSubscriptions.id, retryIds), penerima));
     remaining = ids.length > BATCH;
   } else {
     const lastId = progress ? Number(progress.value) || 0 : 0;
