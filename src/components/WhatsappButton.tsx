@@ -29,13 +29,33 @@ const TOPICS = [
 export const WhatsappButton: React.FC = () => {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  // Bila menu ditutup dengan Esc atau butang Tutup, fokus kembali ke butang "Tanya admin"
+  const returnFocus = useRef(false);
+
+  const close = (restoreFocus: boolean) => {
+    returnFocus.current = restoreFocus;
+    setOpen(false);
+  };
+
+  // Menu muncul sebelum butang dalam DOM, jadi alihkan fokus ke pilihan pertama bila dibuka
+  // supaya pengguna papan kekunci boleh terus Tab melalui pilihan.
+  useEffect(() => {
+    if (open) {
+      firstLinkRef.current?.focus();
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open]);
 
   // Tutup bila tekan Esc atau klik di luar
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close(true);
     const onClick = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) close(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onClick);
@@ -63,7 +83,7 @@ export const WhatsappButton: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => close(true)}
               aria-label="Tutup"
               className="p-1 -m-1 rounded hover:bg-white/10"
             >
@@ -71,14 +91,15 @@ export const WhatsappButton: React.FC = () => {
             </button>
           </div>
           <ul className="p-2">
-            {TOPICS.map(({ icon: Icon, label, hint, text }) => (
+            {TOPICS.map(({ icon: Icon, label, hint, text }, i) => (
               <li key={label}>
                 <a
+                  ref={i === 0 ? firstLinkRef : undefined}
                   href={whatsappLink(text)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-emerald-50 focus:bg-emerald-50 outline-none"
+                  onClick={() => close(true)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-emerald-50 focus-visible:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-600 outline-none"
                 >
                   <span className="w-10 h-10 shrink-0 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
                     <Icon className="w-5 h-5" />
@@ -95,8 +116,9 @@ export const WhatsappButton: React.FC = () => {
       )}
 
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? close(true) : setOpen(true))}
         aria-expanded={open}
         aria-controls="whatsapp-admin-menu"
         aria-label={open ? 'Tutup menu WhatsApp' : 'Tanya admin di WhatsApp'}
