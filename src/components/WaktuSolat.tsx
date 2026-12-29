@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AmalanWaktu } from './AmalanWaktu';
+import { MaksudSolat } from './MaksudSolat';
 import { PeringatanSolat } from './PeringatanSolat';
 import { notisSolat, notisTahajud } from '../amalan';
 import { jenisAudio } from '../azan';
@@ -239,8 +240,11 @@ export const WaktuSolat: React.FC<{ asPage?: boolean }> = ({ asPage = false }) =
           </div>
         </div>
 
+        {/* Telefon: terus di bawah waktu solat. Desktop: lebar penuh di bawah kedua-dua kad. */}
+        <MaksudSolat className="lg:order-3 lg:col-span-5" />
+
         {/* Kiraan hari */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
+        <div className="lg:order-2 lg:col-span-2 flex flex-col gap-4">
           {inRamadan && hijriToday ? (
             <div className="rounded-3xl border-2 border-gold/70 bg-gold/10 p-5 sm:p-7">
               <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gold">
