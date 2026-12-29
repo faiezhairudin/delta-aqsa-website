@@ -87,3 +87,8 @@ Jangan masukkan API key atau rahsia ke dalam pembolehubah `VITE_*`; nilainya bol
 - Setiap notifikasi azan bawa satu ayat Al-Quran atau hadis sahih dari `src/amalan.ts` (7 bagi setiap waktu, bertukar setiap hari). Terjemahan ayat: Abdullah Basmeih; hadis: Sahih al-Bukhari dan Sahih Muslim sahaja.
 - Tahajud: pengguna pilih 4.30 atau 5.00 pagi; bunyinya sentiasa selawat. Masa disimpan dalam `push_subscriptions.tahajud` (migrasi `drizzle/0009_tahajud.sql`; lajur `tahajud_isi` tidak digunakan lagi). Penghantaran guna panggilan `/api/push/hantar` yang sama.
 - Audio azan: `public/audio/` (CC BY 3.0; kredit dalam `src/azan.ts` dan dipaparkan di kad amalan). `selawat.mp3` ialah rakaman yang diberi Faiz. **Pelayar tidak benarkan notifikasi web guna fail bunyi sendiri**, jadi bila laman ditutup telefon guna bunyi notifikasi biasa dan azan dimainkan selepas notifikasi ditekan. Bila laman sedang dibuka, azan berbunyi sendiri tepat pada waktunya (tidak bergantung pada cron).
+
+## Maksud bacaan dalam solat
+
+- Bahagian "Maksud dalam solat" (`#maksud-solat`) di bawah waktu solat, pada laman utama dan `/waktu-solat`. Pautan terus: `/waktu-solat#maksud-solat`.
+- Teks, maksud dan sumber: `src/bacaanSolat.ts`. Gambar orang bersolat (SVG): `src/components/GambarSolat.tsx`.
