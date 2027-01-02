@@ -76,7 +76,8 @@ export async function setTahajud(pilihan: TahajudPilihan): Promise<boolean> {
     localStorage.setItem(TAHAJUD_KEY, JSON.stringify(pilihan));
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
-    if (sub && (await sendSubscription(sub.endpoint))) return true;
+    // Tiada langganan push: pilihan tetap digunakan bila laman dibuka, dan dihantar bila langganan berjaya.
+    if (!sub || (await sendSubscription(sub.endpoint))) return true;
   } catch {
     /* jatuh ke bawah */
   }
@@ -92,6 +93,19 @@ function keyToBytes(base64url: string) {
 
 export const registerServiceWorker = () => navigator.serviceWorker.register('/sw.js');
 
+/** Langgan push (atau guna langganan sedia ada) dan daftar di pelayan. */
+async function subscribe(): Promise<boolean> {
+  const reg = await registerServiceWorker();
+  await navigator.serviceWorker.ready;
+  const existing = await reg.pushManager.getSubscription();
+  if (existing) return sendSubscription(existing.endpoint);
+  const res = await fetch('/api/push');
+  if (!res.ok) return false;
+  const { publicKey } = (await res.json()) as { publicKey: string };
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) });
+  return sendSubscription(sub.endpoint);
+}
+
 /**
  * Hidupkan peringatan. Pulangkan:
  * - 'penuh': notifikasi sampai walaupun laman ditutup
@@ -105,16 +119,7 @@ export async function enable(): Promise<'penuh' | 'laman-sahaja' | 'ditolak'> {
   if (permission !== 'granted') return 'ditolak';
   setFlag(true);
   try {
-    const reg = await registerServiceWorker();
-    await navigator.serviceWorker.ready;
-    const res = await fetch('/api/push');
-    if (!res.ok) return 'laman-sahaja';
-    const { publicKey } = (await res.json()) as { publicKey: string };
-    const existing = await reg.pushManager.getSubscription();
-    const sub =
-      existing ??
-      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
-    return (await sendSubscription(sub.endpoint)) ? 'penuh' : 'laman-sahaja';
+    return (await subscribe()) ? 'penuh' : 'laman-sahaja';
   } catch (error) {
     console.warn('Langganan push gagal', error);
     return 'laman-sahaja';
@@ -122,15 +127,12 @@ export async function enable(): Promise<'penuh' | 'laman-sahaja' | 'ditolak'> {
 }
 
 /**
- * Keadaan sebenar langganan push bila laman dibuka semula. Jika ada, hantar semula ke pelayan
- * (supaya pelayan tidak terlepas) dan pulangkan true.
+ * Keadaan sebenar langganan push bila laman dibuka semula. Hantar semula ke pelayan (supaya pelayan
+ * tidak terlepas), dan langgan semula jika pelayar telah membuang langganan lama.
  */
 export async function hasActiveSubscription(): Promise<boolean> {
   try {
-    const reg = await navigator.serviceWorker.getRegistration();
-    const sub = await reg?.pushManager.getSubscription();
-    if (!sub) return false;
-    return await sendSubscription(sub.endpoint);
+    return await subscribe();
   } catch {
     return false;
   }
