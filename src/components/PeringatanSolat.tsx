@@ -48,8 +48,15 @@ function Pilihan<T extends string>({
   );
 }
 
-/** Pilih masa peringatan tahajud (4.30 / 5.00 pagi). Bunyinya sentiasa selawat. */
-const PeringatanTahajud: React.FC = () => {
+/**
+ * Peringatan tahajud (4.30 / 5.00 pagi) dengan selawat. Sentiasa dipaparkan, walaupun notifikasi belum
+ * dihidupkan: memilih masa akan hidupkan notifikasi sekali.
+ */
+const PeringatanTahajud: React.FC<{ aktif: boolean; bolehNotifikasi: boolean; hidupkan: () => Promise<boolean> }> = ({
+  aktif,
+  bolehNotifikasi,
+  hidupkan,
+}) => {
   const [pilihan, setPilihan] = useState<TahajudPilihan>(TAHAJUD_ASAL);
   const [busy, setBusy] = useState(false);
   const [gagal, setGagal] = useState(false);
@@ -59,14 +66,12 @@ const PeringatanTahajud: React.FC = () => {
     const lama = pilihan;
     setPilihan(baru);
     setBusy(true);
-    const ok = await setTahajud(baru);
+    // Pengguna tidak benarkan notifikasi, atau iPhone perlu panduan Skrin Utama dahulu: bukan ralat simpan.
+    const dihidupkan = aktif || !baru.masa || (await hidupkan());
+    const ok = dihidupkan && (await setTahajud(baru));
     setBusy(false);
-    setGagal(!ok);
-    if (!ok) {
-      setPilihan(lama);
-      // Butang henti hilang bila pilihan kembali ke Tutup, jadi hentikan contoh selawat juga.
-      if (!lama.masa) hentiAzan();
-    }
+    setGagal(dihidupkan && !ok);
+    if (!ok) setPilihan(lama);
   };
 
   /** Pilih masa: terus perdengarkan selawat, supaya pengguna tahu bunyi yang akan keluar. */
@@ -82,8 +87,14 @@ const PeringatanTahajud: React.FC = () => {
         <Moon className="w-4 h-4 text-gold" aria-hidden /> Peringatan tahajud
       </p>
       <p className="text-sm text-white/70">Selawat dimainkan bila notifikasi ditekan, atau terus jika laman ini sedang dibuka.</p>
-      <Pilihan legend="Masa" options={MASA} value={pilihan.masa} disabled={busy} onChange={pilihMasa} />
-      {pilihan.masa && <ButangAzan jenis="selawat" />}
+      {bolehNotifikasi ? (
+        <Pilihan legend="Masa" options={MASA} value={aktif || busy ? pilihan.masa : ''} disabled={busy} onChange={pilihMasa} />
+      ) : (
+        <p className="text-sm text-gold">
+          Pelayar ini tidak menyokong notifikasi. Buka laman ini di Chrome atau Safari untuk peringatan azan dan tahajud.
+        </p>
+      )}
+      <ButangAzan jenis="selawat" />
       {gagal && <p className="text-xs text-gold">Tidak dapat simpan. Semak internet dan cuba lagi.</p>}
     </div>
   );
@@ -113,16 +124,22 @@ export const PeringatanSolat: React.FC = () => {
 
   if (sup === null || state === 'memuat') return null;
 
-  const turnOn = async () => {
-    if (sup === 'ios-perlu-skrin-utama') return iosDialog.current?.showModal();
+  /** Pulangkan true jika peringatan berjaya dihidupkan. */
+  const turnOn = async (loceng = true): Promise<boolean> => {
+    if (sup === 'ios-perlu-skrin-utama') {
+      iosDialog.current?.showModal();
+      return false;
+    }
     setBusy(true);
     const result = await enable();
     setBusy(false);
-    if (result === 'ditolak') setState('ditolak');
-    else {
-      setState(result === 'penuh' ? 'hidup' : 'laman-sahaja');
-      playChime();
+    if (result === 'ditolak') {
+      setState('ditolak');
+      return false;
     }
+    setState(result === 'penuh' ? 'hidup' : 'laman-sahaja');
+    if (loceng) playChime();
+    return true;
   };
 
   const turnOff = async () => {
@@ -133,11 +150,15 @@ export const PeringatanSolat: React.FC = () => {
     setState('mati');
   };
 
-  if (sup === 'tidak-disokong') return null;
+  const aktif = state === 'hidup' || state === 'laman-sahaja';
+  const tahajud = (
+    <PeringatanTahajud aktif={aktif} bolehNotifikasi={sup !== 'tidak-disokong'} hidupkan={() => turnOn(false)} />
+  );
+  if (sup === 'tidak-disokong') return <div className="w-full">{tahajud}</div>;
 
   return (
-    <div className="w-full sm:w-auto">
-      {state === 'hidup' || state === 'laman-sahaja' ? (
+    <div className="w-full">
+      {aktif ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 border border-gold/60 text-gold font-bold px-4 py-2 text-sm">
             <Bell className="w-4 h-4" aria-hidden /> Peringatan aktif
@@ -154,11 +175,10 @@ export const PeringatanSolat: React.FC = () => {
             Bila masuk waktu, telefon berbunyi macam notifikasi biasa. Tekan notifikasi itu untuk dengar azan penuh. Azan
             berbunyi sendiri jika laman ini sedang dibuka.
           </p>
-          {state === 'hidup' && <PeringatanTahajud />}
           {state === 'laman-sahaja' && (
             <p className="w-full text-xs text-white/55">
               Buat masa ini peringatan hanya berbunyi bila laman ini sedang dibuka.{' '}
-              <button type="button" onClick={turnOn} disabled={busy} className="font-bold text-gold underline">
+              <button type="button" onClick={() => turnOn()} disabled={busy} className="font-bold text-gold underline">
                 Cuba lagi
               </button>
             </p>
@@ -172,13 +192,14 @@ export const PeringatanSolat: React.FC = () => {
       ) : (
         <button
           type="button"
-          onClick={turnOn}
+          onClick={() => turnOn()}
           disabled={busy}
           className="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-[#d9b453] text-brand-dark font-bold px-4 py-2 text-sm transition-colors disabled:opacity-60"
         >
           <Bell className="w-4 h-4" aria-hidden /> {busy ? 'Sedang hidupkan…' : 'Hidupkan notifikasi azan'}
         </button>
       )}
+      {tahajud}
 
       <dialog
         ref={iosDialog}
